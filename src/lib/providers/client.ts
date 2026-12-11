@@ -26,12 +26,12 @@ export function createLiveLanguageModel(params: {
  * Generates a Zod-validated structured object in live mode using OpenRouter -> Groq failover.
  * Returns `null` when running in mock mode or when all live providers fail.
  */
-export async function generateStructuredWithFallback<SCHEMA extends z.ZodType>(params: {
-  schema: SCHEMA;
+export async function generateStructuredWithFallback<TOutput>(params: {
+  schema: z.ZodType<TOutput>;
   system: string;
   prompt: string;
   requestTag: string;
-}): Promise<z.infer<SCHEMA> | null> {
+}): Promise<TOutput | null> {
   const env = getEnv();
   if (env.AI_MODE === "mock") return null;
 
@@ -62,7 +62,7 @@ export async function generateStructuredWithFallback<SCHEMA extends z.ZodType>(p
         maxRetries: 0,
         abortSignal: AbortSignal.timeout(env.AI_REQUEST_TIMEOUT_MS),
       });
-      return res.output;
+      return params.schema.parse(res.output);
     } catch (err) {
       logEvent("warn", "structured_generation.provider_failed", {
         provider: `${candidate.provider} (${candidate.modelId})`,
