@@ -1,0 +1,74 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bhai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bhai_password}
+      POSTGRES_DB: ${POSTGRES_DB:-bhai_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - bhai_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bhai} -d ${POSTGRES_DB:-bhai_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  migrate:
+    build:
+      context: .
+      target: migrator
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bhai}:${POSTGRES_PASSWORD:-bhai_password}@db:5432/${POSTGRES_DB:-bhai_db}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "pnpm exec prisma migrate deploy && pnpm db:seed"
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bhai}:${POSTGRES_PASSWORD:-bhai_password}@db:5432/${POSTGRES_DB:-bhai_db}
+      AI_MODE: ${AI_MODE:-mock}
+      PRIMARY_PROVIDER: ${PRIMARY_PROVIDER:-openrouter}
+      PRIMARY_MODEL: ${PRIMARY_MODEL:-google/gemini-2.0-flash-001}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      FALLBACK_PROVIDER: ${FALLBACK_PROVIDER:-groq}
+      FALLBACK_MODEL: ${FALLBACK_MODEL:-llama-3.3-70b-versatile}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      AI_REQUEST_TIMEOUT_MS: ${AI_REQUEST_TIMEOUT_MS:-20000}
+      STUDENT_TIMEZONE: ${STUDENT_TIMEZONE:-Asia/Kolkata}
+      ENABLE_FALLBACK_SIMULATOR: ${ENABLE_FALLBACK_SIMULATOR:-false}
+      ENABLE_TRACE_DRAWER: ${ENABLE_TRACE_DRAWER:-true}
+      ENABLE_AGENT_CACHE: ${ENABLE_AGENT_CACHE:-true}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-45}
+      NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-Bhai}
+      NEXT_PUBLIC_ENABLE_TRACE_DRAWER: ${NEXT_PUBLIC_ENABLE_TRACE_DRAWER:-true}
+      NEXT_PUBLIC_ENABLE_FALLBACK_SIMULATOR: ${NEXT_PUBLIC_ENABLE_FALLBACK_SIMULATOR:-true}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  bhai_pgdata:

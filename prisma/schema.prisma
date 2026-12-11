@@ -1,0 +1,296 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MaterialType {
+  BH_NOTES
+  PYQ
+  VIVA_IMP
+  QBANK
+  OTHER
+}
+
+enum AgentType {
+  PLUTO
+  KABIR
+  LILIC
+}
+
+enum ArtifactType {
+  NOTE
+  QBANK
+  PYQ_PACK
+  VIVA_IMP
+  FORMULA_LIST
+  DOUBT
+}
+
+enum TaskPriority {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  COMPLETED
+  OVERDUE
+  CANCELLED
+}
+
+enum TaskSource {
+  MANUAL
+  BHAI_ACTION
+  AUTOPILOT
+}
+
+enum SessionType {
+  READING
+  QUIZ
+  REVISION
+  LAB
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum TraceStatus {
+  SUCCESS
+  PARTIAL
+  ERROR
+}
+
+enum UniversityRuleType {
+  ATKT_ELIGIBILITY
+  PASSING_THRESHOLD
+  GRACE_MARKS
+  BACKLOG_CARRY
+}
+
+model Student {
+  id                 String                  @id @default(cuid())
+  slug               String                  @unique
+  name               String
+  email              String                  @unique
+  semester           Int
+  branch             String
+  university         String
+  regulationYear     String
+  dailyTargetMinutes Int                     @default(180)
+  timezone           String                  @default("Asia/Kolkata")
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+
+  subjects      Subject[]
+  materials     StudyMaterialProgress[]
+  performances  ModulePerformance[]
+  artifacts     AgentArtifact[]
+  studyTasks    StudyPlanTask[]
+  studySessions StudySession[]
+  conversations Conversation[]
+  traces        AgentTrace[]
+}
+
+model Subject {
+  id         String    @id @default(cuid())
+  studentId  String
+  name       String
+  code       String
+  examDate   DateTime?
+  atktStatus Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  student      Student                 @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  materials    StudyMaterialProgress[]
+  performances ModulePerformance[]
+  artifacts    AgentArtifact[]
+  studyTasks   StudyPlanTask[]
+  sessions     StudySession[]
+
+  @@unique([studentId, code])
+  @@index([studentId])
+}
+
+model StudyMaterialProgress {
+  id             String       @id @default(cuid())
+  studentId      String
+  subjectId      String
+  materialType   MaterialType
+  title          String
+  totalPages     Int          @default(0)
+  completedPages Int          @default(0)
+  totalItems     Int          @default(0)
+  completedItems Int          @default(0)
+  lastAccessedAt DateTime?
+  updatedAt      DateTime     @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, subjectId, materialType, title])
+  @@index([studentId, subjectId])
+}
+
+model ModulePerformance {
+  id           String   @id @default(cuid())
+  studentId    String
+  subjectId    String
+  moduleNumber Int
+  moduleName   String
+  quizScore    Int?
+  labScore     Int?
+  quizAttempts Int      @default(0)
+  labAttempts  Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, subjectId, moduleNumber])
+  @@index([studentId, subjectId])
+}
+
+model AgentArtifact {
+  id            String       @id @default(cuid())
+  studentId     String
+  subjectId     String
+  agentType     AgentType
+  artifactType  ArtifactType
+  title         String
+  description   String
+  content       String       @db.Text
+  metadata      Json?
+  isAiGenerated Boolean      @default(false)
+  deepLink      String
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, agentType, artifactType, title])
+  @@index([studentId, subjectId])
+}
+
+model StudyPlanTask {
+  id              String       @id @default(cuid())
+  studentId       String
+  subjectId       String?
+  title           String
+  description     String?
+  scheduledAt     DateTime
+  durationMinutes Int          @default(45)
+  priority        TaskPriority @default(MEDIUM)
+  status          TaskStatus   @default(TODO)
+  source          TaskSource   @default(MANUAL)
+  idempotencyKey  String?
+  previousState   Json?
+  completedAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  student Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@unique([studentId, idempotencyKey])
+  @@index([studentId, scheduledAt])
+}
+
+model StudySession {
+  id              String      @id @default(cuid())
+  studentId       String
+  subjectId       String
+  startedAt       DateTime
+  endedAt         DateTime
+  durationMinutes Int
+  sessionType     SessionType @default(READING)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, startedAt])
+}
+
+model Conversation {
+  id               String        @id @default(cuid())
+  studentId        String
+  title            String
+  defaultSubjectId String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  student  Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  messages ChatMessage[]
+  traces   AgentTrace[]
+
+  @@index([studentId, updatedAt])
+}
+
+model ChatMessage {
+  id             String      @id @default(cuid())
+  conversationId String
+  role           MessageRole
+  content        String      @db.Text
+  metadata       Json?
+  createdAt      DateTime    @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  trace        AgentTrace?
+
+  @@index([conversationId, createdAt])
+}
+
+model AgentTrace {
+  id                String      @id @default(cuid())
+  requestId         String      @unique
+  studentId         String
+  conversationId    String?
+  messageId         String?     @unique
+  toolsCalled       Json
+  specialistHandoffs Json
+  totalLatencyMs    Int
+  tokenUsage        Json?
+  estimatedCostUsd  Float?
+  primaryProvider   String
+  fallbackProvider  String?
+  fallbackTriggered Boolean     @default(false)
+  fallbackReason    String?
+  cacheHit          Boolean     @default(false)
+  aiMode            String
+  status            TraceStatus @default(SUCCESS)
+  errorMessage      String?
+  createdAt         DateTime    @default(now())
+
+  student      Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  message      ChatMessage?  @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, createdAt])
+}
+
+model UniversityRule {
+  id             String             @id @default(cuid())
+  university     String
+  regulationYear String
+  ruleType       UniversityRuleType
+  title          String
+  ruleText       String             @db.Text
+  sourceUrl      String?
+  sourceTitle    String
+  verifiedAt     DateTime?
+  isOfficial     Boolean            @default(false)
+  isDemoData     Boolean            @default(true)
+  createdAt      DateTime           @default(now())
+
+  @@unique([university, regulationYear, ruleType])
+}
