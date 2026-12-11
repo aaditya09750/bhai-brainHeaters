@@ -28,8 +28,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={jakarta.variable}>
-      <body className="min-h-dvh bg-ink text-white antialiased">{children}</body>
+    <html lang="en" className={jakarta.variable} suppressHydrationWarning>
+      <body className="min-h-dvh bg-ink text-white antialiased" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }
