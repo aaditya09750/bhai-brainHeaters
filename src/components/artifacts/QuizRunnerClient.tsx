@@ -198,7 +198,7 @@ export function QuizRunnerClient({
 }) {
   const router = useRouter();
   const questions = buildModuleQuestions(moduleName, subjectName);
-  const [previousScore] = useState(currentScore);
+  const [previousScore, setPreviousScore] = useState(currentScore);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submittedScore, setSubmittedScore] = useState<number | null>(null);
@@ -222,6 +222,9 @@ export function QuizRunnerClient({
   };
 
   const handleReset = () => {
+    if (submittedScore !== null) {
+      setPreviousScore(submittedScore);
+    }
     setAnswers({});
     setSubmittedScore(null);
     setError(null);
@@ -524,3 +527,11 @@ export function QuizRunnerClient({
                 <p className="text-center text-[11px] text-muted">
                   Weak Topics and Study Snapshot update automatically on submit.
                 </p>
+              </div>
+            )}
+          </PanelCard>
+        </aside>
+      </div>
+    </div>
+  );
+}
