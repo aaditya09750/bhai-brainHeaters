@@ -52,18 +52,22 @@ export function AutopilotBanner({ interventions, onApproveAction }: AutopilotBan
       className="shrink-0 rounded-[18px] border border-accent/25 bg-[#171311] px-3.5 py-2.5"
     >
       {/* Compact Primary Alert Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:items-center">
+          <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent sm:mt-0">
             <ShieldAlert className="h-3.5 w-3.5" />
           </span>
-          <div className="min-w-0">
-            <p className="truncate text-[12px] font-medium text-white">{primary.title}</p>
-            <p className="truncate text-[11px] text-muted">{primary.message}</p>
+          <div className="min-w-0 flex-1">
+            <p className="line-clamp-2 text-[12px] font-medium leading-snug text-white sm:truncate">
+              {primary.title}
+            </p>
+            <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted sm:mt-0 sm:truncate">
+              {primary.message}
+            </p>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center justify-end gap-1.5 sm:justify-start">
           {primary.recommendedAction &&
             (doneMap[primary.id] ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-up">

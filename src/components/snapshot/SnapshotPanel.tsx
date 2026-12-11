@@ -50,9 +50,9 @@ export function SnapshotPanel({ snapshot, onMutateTask }: SnapshotPanelProps) {
   ).length;
 
   const tabs: PillTabItem<RightTab>[] = [
-    { value: "plan", label: "Plan & Progress", count: activeTasksCount },
-    { value: "gaps", label: "Gaps & Stats", count: weakCount },
-    { value: "saved", label: "Saved Work", count: artifacts.length },
+    { value: "plan", label: "Plan & Progress", shortLabel: "Plan", count: activeTasksCount },
+    { value: "gaps", label: "Gaps & Stats", shortLabel: "Gaps", count: weakCount },
+    { value: "saved", label: "Saved Work", shortLabel: "Saved", count: artifacts.length },
   ];
 
   return (
@@ -78,7 +78,7 @@ export function SnapshotPanel({ snapshot, onMutateTask }: SnapshotPanelProps) {
         </div>
 
         {/* Borderless Dashboard Opus-style KPI Strip */}
-        <div className="mt-3.5 grid grid-cols-2 gap-3 border-t border-white/[0.06] pt-3.5 min-[420px]:grid-cols-3">
+        <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-white/[0.06] pt-3.5 sm:gap-3">
           <StatTile
             icon={<GraduationCap className="h-4 w-4" strokeWidth={1.7} />}
             label="Completion"
@@ -104,14 +104,13 @@ export function SnapshotPanel({ snapshot, onMutateTask }: SnapshotPanelProps) {
             label="Week Hrs"
             value={`${(analytics.weeklyStudyMinutes / 60).toFixed(1)}h`}
             tone="up"
-            className="col-span-2 min-[420px]:col-span-1"
           />
         </div>
       </PanelCard>
 
       {/* Unified Tabbed Workspace Card */}
       <PanelCard className="flex min-h-0 flex-1 flex-col overflow-hidden p-0 sm:p-0">
-        <div className="scroll-thin shrink-0 overflow-x-auto border-b border-white/[0.06] px-4 py-2.5">
+        <div className="shrink-0 border-b border-white/[0.06] px-3 py-2.5 sm:px-4">
           <PillTabs
             ariaLabel="Right workspace sections"
             items={tabs}

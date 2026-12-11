@@ -365,6 +365,31 @@ export function QuizRunnerClient({
               );
             })}
           </div>
+
+          {submittedScore === null && (
+            <div className="mt-6 space-y-2 border-t border-white/[0.06] pt-5 lg:hidden">
+              {error && (
+                <p className="rounded-xl border border-down/35 bg-down/10 px-3 py-2 text-[12px] text-down">
+                  {error}
+                </p>
+              )}
+              <button
+                type="button"
+                disabled={!allAnswered || submitting}
+                onClick={handleSubmit}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-[13px] font-semibold text-[#171717] transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                <span>
+                  {submitting
+                    ? "Saving to PostgreSQL..."
+                    : allAnswered
+                      ? "Submit Quiz & Save Score"
+                      : `Answer ${remainingCount} more question${remainingCount === 1 ? "" : "s"}`}
+                </span>
+              </button>
+            </div>
+          )}
         </PanelCard>
 
         {/* Sticky Drill Telemetry & Action Rail */}

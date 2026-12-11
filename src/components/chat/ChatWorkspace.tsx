@@ -155,12 +155,12 @@ export function ChatWorkspace({
   };
 
   return (
-    <PanelCard className="flex min-h-[540px] flex-1 flex-col overflow-hidden p-0 sm:p-0 lg:h-full lg:min-h-0">
+    <PanelCard className="flex min-h-[calc(100dvh-136px)] flex-1 flex-col overflow-hidden p-0 sm:min-h-[540px] sm:p-0 lg:h-full lg:min-h-0">
       {/* Compact Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 sm:px-5">
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3.5 py-2.5 sm:px-5 sm:py-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="text-[15px] font-semibold tracking-tight text-white sm:text-[16px]">
+            <h1 className="truncate text-[14px] font-semibold tracking-tight text-white sm:text-[16px]">
               Chat with Bhai
             </h1>
             <span className="hidden text-[11px] text-muted sm:inline">· {student.university}</span>
@@ -174,6 +174,7 @@ export function ChatWorkspace({
           options={subjectOptions}
           onChange={onSelectSubjectName}
           align="right"
+          triggerClassName="h-8 max-w-[165px] px-2.5 text-[11px] sm:h-9 sm:max-w-none sm:px-3.5 sm:text-[12px]"
         />
       </div>
 
@@ -400,10 +401,10 @@ export function ChatWorkspace({
                       setPromptsOpen(false);
                       onSendMessage(promptText);
                     }}
-                    className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12px] text-soft transition-colors hover:bg-white/[0.05] hover:text-white"
+                    className="flex w-full items-start gap-2 rounded-xl px-2.5 py-2 text-left text-[12px] leading-snug text-soft transition-colors hover:bg-white/[0.05] hover:text-white"
                   >
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                    <span className="truncate">{promptText}</span>
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                    <span className="line-clamp-2 whitespace-normal">{promptText}</span>
                   </button>
                 );
               })}
@@ -462,7 +463,7 @@ function ToolStepPill({ step }: { step: ToolStepEvent }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px]",
+        "inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-2xl border px-2.5 py-1 text-left text-[11px] leading-snug sm:rounded-full sm:py-0.5",
         step.status === "completed" && "border-up/25 bg-up/[0.07] text-soft",
         step.status === "running" && "border-lime/35 bg-lime/[0.07] text-lime",
         step.status === "waiting" && "border-white/[0.06] bg-panel text-muted",

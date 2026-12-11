@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils/cn";
 export interface PillTabItem<T extends string = string> {
   value: T;
   label: string;
+  shortLabel?: string;
   count?: number;
   icon?: ReactNode;
 }
@@ -45,7 +46,7 @@ export function PillTabs<T extends string = string>({
             aria-selected={active}
             onClick={() => onChange(item.value)}
             className={cn(
-              "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[12px] font-medium transition-all duration-200",
+              "flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2 py-1.5 text-[11px] font-medium transition-all duration-200 sm:gap-1.5 sm:px-3 sm:text-[12px]",
               fullWidth && "flex-1",
               active
                 ? "border-[#383838] bg-[#1b1b1b] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
@@ -54,11 +55,18 @@ export function PillTabs<T extends string = string>({
           >
             {active && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />}
             {item.icon}
-            <span>{item.label}</span>
+            {item.shortLabel ? (
+              <>
+                <span className="truncate sm:hidden">{item.shortLabel}</span>
+                <span className="hidden truncate sm:inline">{item.label}</span>
+              </>
+            ) : (
+              <span className="truncate">{item.label}</span>
+            )}
             {item.count !== undefined && (
               <span
                 className={cn(
-                  "rounded-full px-1.5 py-0.2 text-[10px] tabular-nums",
+                  "shrink-0 rounded-full px-1.5 py-0.2 text-[10px] tabular-nums",
                   active ? "bg-white/[0.08] text-white" : "text-muted"
                 )}
               >

@@ -118,7 +118,7 @@ export function TopBar({
       </nav>
 
       {/* Right Actions */}
-      <div className="flex items-center justify-end gap-1.5 sm:gap-2">
+      <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
         {/* Custom Mobile/Tablet Persona Dropdown */}
         <SelectMenu
           ariaLabel="Switch student persona"
@@ -127,6 +127,7 @@ export function TopBar({
           onChange={onSelectPersona}
           disabled={switchingPersona}
           align="right"
+          triggerClassName="h-8 max-w-[144px] px-2.5 text-[11px] sm:h-9 sm:max-w-none sm:px-3.5 sm:text-[12px]"
           className="lg:hidden"
         />
 
@@ -134,9 +135,9 @@ export function TopBar({
           type="button"
           onClick={onToggleConversations}
           title="Saved conversations"
-          className="flex h-9 items-center gap-1.5 rounded-full border border-white/[0.08] bg-panel px-3 text-[12px] text-soft transition-colors hover:border-white/[0.16] hover:text-white"
+          className="flex h-8 items-center gap-1 rounded-full border border-white/[0.08] bg-panel px-2.5 text-[11px] text-soft transition-colors hover:border-white/[0.16] hover:text-white sm:h-9 sm:gap-1.5 sm:px-3 sm:text-[12px]"
         >
-          <History className="h-3.5 w-3.5" strokeWidth={1.8} />
+          <History className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
           <span className="hidden sm:inline">History</span>
           <span className="tabular-nums text-[10px] text-muted">({conversationCount})</span>
         </button>
@@ -145,9 +146,9 @@ export function TopBar({
           type="button"
           onClick={onNewConversation}
           title="Start new conversation"
-          className="flex h-9 items-center gap-1 rounded-full border border-white/[0.08] bg-panel px-3 text-[12px] text-soft transition-colors hover:border-white/[0.16] hover:text-white"
+          className="flex h-8 items-center gap-1 rounded-full border border-white/[0.08] bg-panel px-2.5 text-[11px] text-soft transition-colors hover:border-white/[0.16] hover:text-white sm:h-9 sm:px-3 sm:text-[12px]"
         >
-          <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+          <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
           <span className="hidden sm:inline">New</span>
         </button>
 
@@ -159,7 +160,7 @@ export function TopBar({
               aria-label="Developer tools"
               onClick={() => setDevOpen((o) => !o)}
               className={cn(
-                "flex h-9 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors",
+                "flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors sm:h-9 sm:px-3 sm:text-[12px]",
                 simulateFallback || devOpen
                   ? "border-accent/50 bg-accent/10 text-accent"
                   : "border-white/[0.08] bg-panel text-soft hover:border-white/[0.16] hover:text-white"
@@ -178,7 +179,7 @@ export function TopBar({
             </button>
 
             {devOpen && (
-              <div className="absolute right-0 top-full z-40 mt-2 w-64 rounded-2xl border border-white/[0.08] bg-[#131313]/95 p-2 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.85)] backdrop-blur-xl">
+              <div className="absolute right-0 top-full z-40 mt-2 w-64 max-w-[calc(100vw-24px)] rounded-2xl border border-white/[0.08] bg-[#131313]/95 p-2 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.85)] backdrop-blur-xl">
                 <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted">
                   Observability &amp; Testing
                 </p>

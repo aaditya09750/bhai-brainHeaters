@@ -53,7 +53,7 @@ export function CopyButton({
       onClick={handleCopy}
       aria-live="polite"
       className={cn(
-        "inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[12px] font-medium transition-colors sm:px-3.5",
+        "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[11px] font-medium transition-colors sm:h-9 sm:px-3.5 sm:text-[12px]",
         copied
           ? "border-up/40 bg-up/10 text-up"
           : "border-white/[0.08] bg-panel text-soft hover:border-white/[0.18] hover:text-white",

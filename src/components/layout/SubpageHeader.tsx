@@ -50,7 +50,7 @@ export function SubpageHeader({
         {showBack && (
           <Link
             href={backHref}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.08] bg-panel px-3 text-[12px] font-medium text-soft transition-colors hover:border-white/[0.18] hover:text-white sm:px-3.5"
+            className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.08] bg-panel px-2.5 text-[11px] font-medium text-soft transition-colors hover:border-white/[0.18] hover:text-white sm:h-9 sm:px-3.5 sm:text-[12px]"
           >
             <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
             <span className="hidden sm:inline">{backLabel}</span>
