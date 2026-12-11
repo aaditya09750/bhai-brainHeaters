@@ -1,6 +1,6 @@
-# 3-Minute Demo & Loom Recording Script
+# 3-Minute Product Walkthrough Script
 
-This walkthrough hits every mandatory assessment requirement in under 3 minutes at **http://localhost:3000**.
+This walkthrough covers the core end-to-end capabilities in under 3 minutes at **http://localhost:3000**.
 
 ---
 

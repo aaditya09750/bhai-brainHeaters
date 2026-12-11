@@ -2,11 +2,11 @@
 
 <img src="public/icon.svg" alt="Bhai Logo" width="64" height="64" />
 
-# Bhai — The Agentic Study Orchestrator
+# BHAI: The agentic study orchestrator...
 
-**BrainHeaters AI Full-Stack Engineering Assessment**
+**Full-Stack AI Study Workspace · Real Tool Calling · Multi-Provider Failover · PostgreSQL Persistence**
 
-_One central study orchestrator connecting Student Progress, Quizzes & Labs, Study Planner, Pluto Notes, Kabir QBanks, Lilic Concept Tutoring, and Uzi University Rules with real tool execution, live SSE streaming, two-provider LLM failover, and persisted PostgreSQL mutations._
+_One central study orchestrator connecting Student Material Progress, Quizzes & Labs, Study Planner, Pluto Notes, Kabir QBanks, Lilic Concept Tutoring, and Uzi University Rules with live SSE streaming and database-backed Action Cards._
 
 <p>
   <img src="https://img.shields.io/badge/Next.js-16.5_App_Router-0D0D0D?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16.5" />
@@ -20,32 +20,32 @@ _One central study orchestrator connecting Student Progress, Quizzes & Labs, Stu
 </p>
 
 <p>
-  <a href="#-product-overview-non-technical">Product Overview</a> •
-  <a href="#-seeded-student-personas">Personas</a> •
-  <a href="#-system-architecture">Architecture</a> •
-  <a href="#-backend-tools--specialists">Tools & Specialists</a> •
-  <a href="#-api-reference">API Reference</a> •
-  <a href="#-quick-start--3-minutes">Quick Start</a> •
-  <a href="#-verification--agent-evals">Verification</a> •
-  <a href="#-documentation-index">Docs</a>
+  <a href="#product-overview">Product Overview</a> &nbsp;|&nbsp;
+  <a href="#seeded-student-personas">Personas</a> &nbsp;|&nbsp;
+  <a href="#system-architecture">Architecture</a> &nbsp;|&nbsp;
+  <a href="#backend-tools--specialists">Tools &amp; Specialists</a> &nbsp;|&nbsp;
+  <a href="#api-reference">API Reference</a> &nbsp;|&nbsp;
+  <a href="#quick-start">Quick Start</a> &nbsp;|&nbsp;
+  <a href="#verification--agent-evals">Verification</a> &nbsp;|&nbsp;
+  <a href="#documentation-index">Docs</a>
 </p>
 
 </div>
 
 ---
 
-## 🎯 Product Overview (Non-Technical)
+## Product Overview
 
-### The Problem Bhai Solves
+### Why Bhai Exists
 
-Engineering students preparing on BrainHeaters use separate tools that do not coordinate with one another:
+Students preparing for engineering exams constantly jump across disconnected tools:
 
-- **Study Materials** tracks BH Notes pages read, PYQs solved, and VIVA IMP items.
-- **Quizzes & Labs** tracks module-level performance and untested topics.
-- **Study Planner** manages today's slots, overdue work, and approaching exam dates.
-- **Pluto**, **Kabir**, **Lilic**, and **Uzi** each handle one vertical (saved notes, practice question banks, concept doubts, and university ATKT/passing rules) independently.
+- **Study Materials** tracks pages read across BH Notes, PYQ sets, and VIVA IMP banks.
+- **Quizzes & Labs** tracks module-level quiz/lab scores and unattempted topics.
+- **Study Planner** tracks today's open study slots, overdue items, and approaching exam dates.
+- **Pluto**, **Kabir**, **Lilic**, and **Uzi** each handle one isolated vertical (saved notes, practice question banks, concept doubts, and university ATKT/passing rules) without sharing student context.
 
-When an anxious student asks _"How can I clear my ATKT in Operating Systems?"_, a generic chatbot gives vague advice without knowing what they already studied, where they scored poorly, or what notes they already generated.
+When a student asks _"How can I clear my ATKT in Operating Systems?"_, a standalone chatbot gives generic tips without checking what notes were already generated, which modules are lagging, or what study slots remain before the exam. **Bhai** closes that loop by orchestrating tools, specialists, grounded answers, and persisted database actions in a single workspace.
 
 ### Generic Chatbot vs. Bhai
 
@@ -61,7 +61,7 @@ When an anxious student asks _"How can I clear my ATKT in Operating Systems?"_, 
 
 ---
 
-## 🧑‍🎓 Seeded Student Personas
+## Seeded Student Personas
 
 Switch personas with **one click** in the top workspace header without touching any SQL script. Every metric in the chat and right-hand Snapshot panel is queried live from PostgreSQL for that isolated student ID.
 
@@ -69,11 +69,11 @@ Switch personas with **one click** in the top workspace header without touching 
 | :----------------- | :------------------------------------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Rohan Deshmukh** | Sem 5 · Computer Engineering · Mumbai University (`R-2019`)                | **ATKT At-Risk Student** (OS ATKT exam in **4 days**) | OS **42% complete** (**18 pages left** in Modules 3–4), **Deadlocks 30%** (Critical), **Memory Management 45%**, **Module 5 `null` (Unattempted)**, **0/3 PYQs**, saved **Pluto Note (Banker's Algorithm)**, **Kabir Deadlocks QBank**, **1 overdue task**, **5d streak** |
 | **Priya Patel**    | Sem 6 · Information Technology · Gujarat Technological University (`2021`) | **Exam-Week Student** (3 exams within 2–7 days)       | Computer Networks, Software Engineering, Data Mining; incomplete PYQs & VIVA IMP prep; tight daily schedule with existing Pluto notes & Kabir packs                                                                                                                       |
-| **Arjun Kulkarni** | Sem 4 · Computer Engineering · Savitribai Phule Pune University (`2019`)   | **Regular Student** (No active ATKT)                  | Mix of strong and weak modules across Design & Analysis of Algorithms & Microprocessors; tests **Uzi's strict refusal** when official SPPU rule fixtures are absent                                                                                                       |
+| **Arjun Kulkarni** | Sem 4 · Computer Engineering · Savitribai Phule Pune University (`2019`)   | **Regular Student** (No active ATKT)                  | Mix of strong and weak modules across Design & Analysis of Algorithms & Microprocessors; demonstrates **Uzi's strict refusal** when official SPPU rule fixtures are absent                                                                                                |
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
 ```mermaid
 flowchart TD
@@ -127,7 +127,7 @@ flowchart TD
 
 ---
 
-## 🛠️ Backend Tools & Specialists
+## Backend Tools & Specialists
 
 ### 5 Zod-Validated Backend Tools ([`src/lib/tools/`](src/lib/tools/))
 
@@ -155,9 +155,9 @@ In [`src/lib/providers/fallback.ts`](src/lib/providers/fallback.ts):
 
 ---
 
-## 💻 Frontend Workspace & Pages
+## Frontend Workspace & Pages
 
-Built with a custom reusable component system ([`src/components/ui/`](src/components/ui/)) featuring zero native `<select>` elements or boilerplate card-in-card nesting:
+Built with a custom reusable component system ([`src/components/ui/`](src/components/ui/)) without native `<select>` elements or generic card-in-card nesting:
 
 - **Main Two-Column Workspace (`/`)** — [`src/app/(workspace)/page.tsx`](src/app/%28workspace%29/page.tsx)
   - **Left Column (Chat with Bhai):** Persona welcome header, subject selector (`SelectMenu`), **6 auto-filled starter prompts**, live SSE tool-step pills (`waiting` -> `running` -> `completed`/`failed`), specialist delegation banners, `"Based on your data"` evidence chips, copy/retry actions, and interactive **Action Cards**.
@@ -171,7 +171,7 @@ Built with a custom reusable component system ([`src/components/ui/`](src/compon
 
 ---
 
-## 🔌 API Reference
+## API Reference
 
 | Method & Endpoint               | Request Validation                                                                                                   | Behavior & Guarantees                                                                                                                                                                                                                                             |
 | :------------------------------ | :------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -186,15 +186,15 @@ Built with a custom reusable component system ([`src/components/ui/`](src/compon
 
 ---
 
-## 🚀 Quick Start (< 3 Minutes)
+## Quick Start
 
-### Option A: One-Command Docker Compose (Recommended for Reviewers)
+### Option A: One-Command Docker Compose
 
 Starts PostgreSQL 16, waits for database healthcheck, applies Prisma migrations + idempotent seeding, and launches the Next.js production server at **http://localhost:3000**:
 
 ```bash
-git clone <repository-url>
-cd bhaiAssesment-BH
+git clone https://github.com/aaditya09750/bhai-brainHeaters.git
+cd bhai-brainHeaters
 cp .env.example .env
 docker compose up --build
 ```
@@ -204,7 +204,7 @@ For hot-reloading container development, use `docker compose -f docker-compose.y
 ### Option B: Local Development (`pnpm` + Local PostgreSQL or Neon)
 
 ```powershell
-# 1. Configure environment (keep AI_MODE=mock for zero-key demo, or add OpenRouter/Groq keys for live mode)
+# 1. Configure environment (keep AI_MODE=mock for zero-key usage, or add OpenRouter/Groq keys for live mode)
 cp .env.example .env
 
 # 2. Optional: start PostgreSQL container locally (skip if using cloud Neon DATABASE_URL + DIRECT_URL)
@@ -224,9 +224,9 @@ Open **http://localhost:3000** in your browser.
 
 ---
 
-## ⚙️ Environment Variables
+## Environment Variables
 
-All credentials stay strictly server-side (`NEXT_PUBLIC_*` contains only UI toggles/app label). See [`.env.example`](.env.example) and [`src/lib/config/env.ts`](src/lib/config/env.ts).
+All credentials stay strictly server-side (`NEXT_PUBLIC_*` contains only UI toggles and the app name). See [`.env.example`](.env.example) and [`src/lib/config/env.ts`](src/lib/config/env.ts).
 
 | Variable                    | Default / Example                                        | Required  | Description                                                                                   |
 | :-------------------------- | :------------------------------------------------------- | :-------- | :-------------------------------------------------------------------------------------------- |
@@ -248,7 +248,7 @@ All credentials stay strictly server-side (`NEXT_PUBLIC_*` contains only UI togg
 
 ---
 
-## ✅ Verification & Agent Evals
+## Verification & Agent Evals
 
 Stop any running dev server before running production builds so `.next/` is not locked, then execute the unified cross-platform verification script:
 
@@ -272,7 +272,7 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) automati
 
 ---
 
-## 🔒 Security, Isolation & Observability
+## Security, Isolation & Observability
 
 - **Strict Student Ownership:** Every tool, artifact route (`/artifacts/[id]?studentId=...`), quiz route (`/quiz/[moduleId]?studentId=...`), conversation endpoint, and mutation scopes queries by `studentId` and verifies ownership before returning or modifying records.
 - **No Trust in LLM-Generated URLs or Arguments:** Deep links resolve server-side from database records (`/artifacts/${artifact.id}`), and every tool argument/output is parsed via Zod.
@@ -282,12 +282,12 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) automati
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
-bhaiAssesment-BH/
+bhai-brainHeaters/
 ├── .github/workflows/ci.yml          # GitHub Actions CI pipeline (Postgres 16 + tests + eval + build)
-├── docs/                             # Deep technical docs & Loom demo script
+├── docs/                             # Technical architecture, DB, agent flow, evaluation & walkthrough guides
 ├── prisma/
 │   ├── schema.prisma                 # 11 normalized PostgreSQL models & enums
 │   ├── migrations/                   # Applied Prisma SQL migrations
@@ -327,10 +327,10 @@ bhaiAssesment-BH/
 
 ---
 
-## 📚 Documentation Index
+## Documentation Index
 
 - [**Architecture Overview**](docs/architecture.md) — Layered system design, SSE & mutation sequence diagram, UI design tokens, Autopilot rules, and caching trade-offs
 - [**Database Schema & Seeding**](docs/database.md) — Mermaid `erDiagram` for all 11 Prisma models, dynamic completion calculations, IST window logic, and idempotent seeding
 - [**Agent Orchestration & Tool Flow**](docs/agent-flow.md) — Hybrid 9-intent router, Zod tool contracts, Uzi/Kabir/Lilic delegation, OpenRouter -> Groq failover, and trace format
 - [**Evaluation & Testing Suite**](docs/evaluation.md) — Breakdown of all 18 evaluation scenarios, 14 unit tests, 5 DB integration tests, and `pnpm run verify`
-- [**3-Minute Demo & Loom Script**](docs/demo-script.md) — Step-by-step walkthrough covering every BrainHeaters assessment checkpoint
+- [**Product Walkthrough Script**](docs/demo-script.md) — Timed 3-minute walkthrough covering persona switching, persisted Action Cards, quiz/artifact routes, and Trace Drawer telemetry
