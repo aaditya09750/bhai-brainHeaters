@@ -137,8 +137,8 @@ export default async function ArtifactViewerPage({
                 <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-lime/25 bg-lime/[0.06] px-3 py-1.5 text-[11px] font-medium text-lime">
                   <Sparkles className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
                   <span>
-                    AI-generated study practice material — cross-check official university
-                    circulars when verifying exam formats.
+                    AI-generated study practice material — cross-check official university circulars
+                    when verifying exam formats.
                   </span>
                 </div>
               )}
@@ -175,9 +175,7 @@ export default async function ArtifactViewerPage({
                   <Calendar className="h-3.5 w-3.5" strokeWidth={1.7} />
                   <span>Updated</span>
                 </dt>
-                <dd className="font-mono text-[11px] tabular-nums text-soft">
-                  {formattedUpdated}
-                </dd>
+                <dd className="font-mono text-[11px] tabular-nums text-soft">{formattedUpdated}</dd>
               </div>
             </dl>
 

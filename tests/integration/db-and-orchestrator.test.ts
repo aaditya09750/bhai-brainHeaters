@@ -1,7 +1,8 @@
 import "@/lib/config/load-env";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { orchestrateBhaiTurn } from "@/lib/agent/orchestrator";
 import { agentReadCache } from "@/lib/cache/ttl-cache";
+import { resetEnvCache } from "@/lib/config/env";
 import { prisma } from "@/lib/database/prisma";
 import { mutateTaskLifecycle } from "@/lib/database/repositories/plan.repo";
 import { getStudentByIdOrSlug } from "@/lib/database/repositories/student.repo";
@@ -19,8 +20,11 @@ describe.skipIf(!RUN_DB_TESTS)("PostgreSQL + Prisma Integration Suite", () => {
   let priyaId = "";
   let osSubjectId = "";
   let rohanPlutoId = "";
+  const prevAiMode = process.env.AI_MODE;
 
   beforeAll(async () => {
+    process.env.AI_MODE = "mock";
+    resetEnvCache();
     const rohan = await getStudentByIdOrSlug("rohan");
     const priya = await getStudentByIdOrSlug("priya");
     if (!rohan || !priya) {
@@ -129,5 +133,10 @@ describe.skipIf(!RUN_DB_TESTS)("PostgreSQL + Prisma Integration Suite", () => {
       persistMessages: false,
     });
     expect(turn2.cacheHit).toBe(true);
+  });
+
+  afterAll(() => {
+    process.env.AI_MODE = prevAiMode;
+    resetEnvCache();
   });
 });

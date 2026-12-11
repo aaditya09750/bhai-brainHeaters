@@ -303,11 +303,7 @@ export function QuizRunnerClient({
               const isQuestionCorrect = isSubmitted && selectedIdx === q.correctIndex;
 
               return (
-                <fieldset
-                  key={q.id}
-                  id={q.id}
-                  className="py-5 first:pt-6 last:pb-1 sm:py-6"
-                >
+                <fieldset key={q.id} id={q.id} className="py-5 first:pt-6 last:pb-1 sm:py-6">
                   <legend className="sr-only">
                     Question {idx + 1}: {q.prompt}
                   </legend>
@@ -331,7 +327,11 @@ export function QuizRunnerClient({
                     </p>
                   </div>
 
-                  <div role="radiogroup" aria-label={`Question ${idx + 1}`} className="mt-3.5 space-y-2 sm:pl-10">
+                  <div
+                    role="radiogroup"
+                    aria-label={`Question ${idx + 1}`}
+                    className="mt-3.5 space-y-2 sm:pl-10"
+                  >
                     {q.options.map((opt, optIdx) => {
                       const selected = selectedIdx === optIdx;
                       let reviewState: QuizOptionReviewState = "neutral";
@@ -399,9 +399,7 @@ export function QuizRunnerClient({
                 label={submittedScore !== null ? "New Score" : "Previous"}
                 value={effectiveScore !== null ? `${effectiveScore}%` : "—"}
                 sublabel={
-                  scoreDelta !== null
-                    ? `${scoreDelta >= 0 ? "+" : ""}${scoreDelta}%`
-                    : undefined
+                  scoreDelta !== null ? `${scoreDelta >= 0 ? "+" : ""}${scoreDelta}%` : undefined
                 }
               />
               <StatTile

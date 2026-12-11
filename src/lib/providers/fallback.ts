@@ -40,13 +40,21 @@ export interface ProviderGenerationResult {
 function isFailoverEligibleError(err: unknown): boolean {
   if (err instanceof ProviderTimeoutError) return true;
   if (!(err instanceof Error)) return false;
+  const statusCode =
+    "statusCode" in err && typeof err.statusCode === "number" ? err.statusCode : undefined;
+  if (statusCode !== undefined && [404, 408, 429, 500, 502, 503, 504].includes(statusCode)) {
+    return true;
+  }
   const msg = err.message.toLowerCase();
   return (
     err.name === "AbortError" ||
     err.name === "TimeoutError" ||
+    err.name === "AI_NoOutputGeneratedError" ||
     msg.includes("timeout") ||
     msg.includes("timed out") ||
     msg.includes("rate limit") ||
+    msg.includes("no output generated") ||
+    msg.includes("model_not_found") ||
     msg.includes("429") ||
     msg.includes("502") ||
     msg.includes("503") ||
@@ -117,11 +125,9 @@ export async function generateWithProviderFallback(
     let fallbackProvider: string | null = null;
 
     if (simulateFailover) {
-      // Authentic simulated primary timeout -> deterministic failover path
+      // Authentic simulated primary timeout -> deterministic failover path (kept offline in mock mode)
       primaryProvider = `${env.PRIMARY_PROVIDER} (${env.PRIMARY_MODEL})`;
-      fallbackProvider = hasGroq
-        ? `${env.FALLBACK_PROVIDER} (${env.FALLBACK_MODEL})`
-        : "deterministic-mock-fallback";
+      fallbackProvider = "deterministic-mock-fallback";
       fallbackTriggered = true;
       fallbackReason = "Simulated primary provider timeout (ENABLE_FALLBACK_SIMULATOR=true)";
       logEvent("warn", "provider.fallback_triggered", {
@@ -131,29 +137,6 @@ export async function generateWithProviderFallback(
         fallbackProvider,
         errorCategory: "SIMULATED_TIMEOUT",
       });
-    }
-
-    if (simulateFailover && hasGroq) {
-      const liveFallback = await runLiveProviderStream({
-        providerName: "groq",
-        modelId: env.FALLBACK_MODEL,
-        apiKey: env.GROQ_API_KEY,
-        system: params.systemPrompt,
-        prompt: fullPrompt,
-        timeoutMs: env.AI_REQUEST_TIMEOUT_MS,
-        onDelta: params.onDelta,
-      });
-      return {
-        fullText: liveFallback.text,
-        aiMode: "live",
-        primaryProvider,
-        fallbackProvider,
-        fallbackTriggered: true,
-        fallbackReason,
-        finalModel: env.FALLBACK_MODEL,
-        tokenUsage: liveFallback.usage,
-        estimatedCostUsd: estimateCostUsd(env.FALLBACK_MODEL, liveFallback.usage),
-      };
     }
 
     let fullText = "";

@@ -13,13 +13,7 @@ export function SkeletonBar({ className }: { className?: string }) {
   );
 }
 
-export function PanelSkeleton({
-  rows = 4,
-  className,
-}: {
-  rows?: number;
-  className?: string;
-}) {
+export function PanelSkeleton({ rows = 4, className }: { rows?: number; className?: string }) {
   return (
     <PanelCard className={cn("space-y-3", className)}>
       <div className="flex items-center justify-between gap-3">

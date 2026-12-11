@@ -110,7 +110,9 @@ export function MarkdownContent({
           key={`bq-${i}`}
           className={cn(
             "rounded-r-xl border-l-2 border-accent/70 bg-accent/[0.06] text-soft",
-            isArticle ? "my-3 px-4 py-2.5 text-[13px] leading-relaxed" : "my-2 px-3 py-2 text-[12px]"
+            isArticle
+              ? "my-3 px-4 py-2.5 text-[13px] leading-relaxed"
+              : "my-2 px-3 py-2 text-[12px]"
           )}
         >
           {renderInline(line.slice(2))}

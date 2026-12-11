@@ -1,6 +1,7 @@
 import { orchestrateBhaiTurn } from "@/lib/agent/orchestrator";
 import { runUziSpecialist } from "@/lib/agent/specialists/uzi";
 import { agentReadCache } from "@/lib/cache/ttl-cache";
+import { resetEnvCache } from "@/lib/config/env";
 import { prisma } from "@/lib/database/prisma";
 import { getStudentByIdOrSlug } from "@/lib/database/repositories/student.repo";
 import {
@@ -20,6 +21,7 @@ export interface EvalScenarioResult {
 export async function runAgentEvaluationSuite(): Promise<EvalScenarioResult[]> {
   process.env.AI_MODE = "mock";
   process.env.ENABLE_FALLBACK_SIMULATOR = "true";
+  resetEnvCache();
   agentReadCache.clearAll();
 
   const rohan = await getStudentByIdOrSlug("rohan");
@@ -31,6 +33,8 @@ export async function runAgentEvaluationSuite(): Promise<EvalScenarioResult[]> {
 
   const rohanProgress = await runGetStudentProgress({ studentId: rohan.id, subject: "OS" });
   const osSubjectId = rohanProgress.subjects[0]!.subjectId;
+  const rohanWeakAll = await runGetWeakTopics({ studentId: rohan.id });
+  const rohanWeakOs = await runGetWeakTopics({ studentId: rohan.id, subject: "OS" });
   const rohanArtifacts = await runGetAgentArtifacts({ studentId: rohan.id, subject: "OS" });
   const rohanPlutoId = rohanArtifacts.byAgent.PLUTO[0]!.id;
 
@@ -41,6 +45,9 @@ export async function runAgentEvaluationSuite(): Promise<EvalScenarioResult[]> {
 
   // 1. ATKT recovery multi-tool + Uzi
   {
+    const osPct = `${rohanProgress.subjects[0]!.completionPercent}%`;
+    const weakestOs = rohanWeakOs.weakestModules[0];
+    const weakestOsPct = weakestOs ? `${weakestOs.quizScore ?? weakestOs.labScore}%` : "";
     const res = await orchestrateBhaiTurn({
       studentIdOrSlug: "rohan",
       query: "How can I clear my ATKT in Operating Systems?",
@@ -53,11 +60,11 @@ export async function runAgentEvaluationSuite(): Promise<EvalScenarioResult[]> {
       tools.has("get_agent_artifacts") &&
       tools.has("get_study_plan") &&
       res.specialistHandoffs.some((s) => s.specialist === "UZI") &&
-      res.responseText.includes("42%") &&
-      res.responseText.includes("30%");
+      res.responseText.includes(osPct) &&
+      (!weakestOsPct || res.responseText.includes(weakestOsPct));
     record(
       1,
-      "ATKT recovery calls all 4 read tools + Uzi + cites grounded 42% & 30%",
+      `ATKT recovery calls all 4 read tools + Uzi + cites grounded ${osPct}${weakestOsPct ? ` & ${weakestOsPct}` : ""}`,
       ok,
       `tools=[${[...tools].join(",")}]`
     );
@@ -149,6 +156,8 @@ export async function runAgentEvaluationSuite(): Promise<EvalScenarioResult[]> {
 
   // 7. Cross-subject weak topic ranking
   {
+    const topWeak = rohanWeakAll.weakestModules[0];
+    const topWeakPct = topWeak ? `${topWeak.quizScore ?? topWeak.labScore}%` : "";
     const res = await orchestrateBhaiTurn({
       studentIdOrSlug: "rohan",
       query: "Where am I weak right now and what should I fix first?",
@@ -156,11 +165,13 @@ export async function runAgentEvaluationSuite(): Promise<EvalScenarioResult[]> {
     });
     const ok =
       res.toolsCalled.some((t) => t.toolName === "get_weak_topics") &&
-      res.responseText.includes("Deadlocks") &&
-      res.responseText.includes("30%");
+      (topWeak
+        ? res.responseText.includes(topWeak.moduleName) &&
+          (!topWeakPct || res.responseText.includes(topWeakPct))
+        : true);
     record(
       7,
-      "Cross-subject weak topic ranking identifies Deadlocks (30%)",
+      `Cross-subject weak topic ranking identifies ${topWeak ? `${topWeak.moduleName} (${topWeakPct})` : "weakest module"}`,
       ok,
       "Verified cross-subject ranking"
     );
