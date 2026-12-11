@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Loader2, ShieldAlert } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronDown, Loader2, ShieldAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { PanelCard } from "@/components/ui/Primitives";
 import { cn } from "@/lib/utils/cn";
 import type { AutopilotIntervention } from "@/types/student";
 
@@ -17,10 +16,14 @@ interface AutopilotBannerProps {
 
 export function AutopilotBanner({ interventions, onApproveAction }: AutopilotBannerProps) {
   const router = useRouter();
+  const [expanded, setExpanded] = useState(false);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [doneMap, setDoneMap] = useState<Record<string, string>>({});
 
   if (interventions.length === 0) return null;
+
+  const primary = interventions[0]!;
+  const remaining = interventions.slice(1);
 
   const handleApprove = async (item: AutopilotIntervention) => {
     if (!item.recommendedAction || runningId) return;
@@ -40,69 +43,106 @@ export function AutopilotBanner({ interventions, onApproveAction }: AutopilotBan
   };
 
   return (
-    <PanelCard className="border-accent/30 bg-gradient-to-br from-[#1b1614] to-panel">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <ShieldAlert className="h-4 w-4 text-accent" />
-          <h2 className="text-[13px] font-semibold text-white">Bhai Autopilot</h2>
+    <section
+      aria-label="Bhai Autopilot Alerts"
+      className="shrink-0 rounded-[18px] border border-accent/25 bg-[#171311] px-3.5 py-2.5"
+    >
+      {/* Compact Primary Alert Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent">
+            <ShieldAlert className="h-3.5 w-3.5" />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[12px] font-medium text-white">{primary.title}</p>
+            <p className="truncate text-[11px] text-muted">{primary.message}</p>
+          </div>
         </div>
-        <span className="rounded-full border border-line bg-[#111111] px-2 py-0.5 text-[10px] text-muted">
-          Snapshot Rule Check · Approval Required
-        </span>
-      </div>
 
-      <div className="mt-3 space-y-2.5">
-        {interventions.map((item) => {
-          const completedMsg = doneMap[item.id];
-          const isRunning = runningId === item.id;
-          return (
-            <div
-              key={item.id}
-              className={cn(
-                "rounded-2xl border p-3",
-                item.severity === "critical"
-                  ? "border-down/35 bg-down/[0.06]"
-                  : "border-line bg-[#121212]"
-              )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {primary.recommendedAction &&
+            (doneMap[primary.id] ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-up">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Done
+              </span>
+            ) : (
+              <button
+                type="button"
+                disabled={runningId === primary.id}
+                onClick={() => handleApprove(primary)}
+                className="inline-flex h-7 items-center gap-1 rounded-full bg-accent px-3 text-[11px] font-semibold text-[#141414] transition-colors hover:bg-accent-hover disabled:opacity-50"
+              >
+                {runningId === primary.id && <Loader2 className="h-3 w-3 animate-spin" />}
+                <span>Approve</span>
+              </button>
+            ))}
+
+          {remaining.length > 0 && (
+            <button
+              type="button"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((e) => !e)}
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-white/[0.08] bg-panel px-2.5 text-[11px] text-soft transition-colors hover:text-white"
             >
-              <div className="flex items-start gap-2">
-                <AlertTriangle
-                  className={cn(
-                    "mt-0.5 h-3.5 w-3.5 shrink-0",
-                    item.severity === "critical" ? "text-down" : "text-accent"
-                  )}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-semibold text-white">{item.title}</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-soft">{item.message}</p>
-                  <p className="mt-1 text-[10px] text-muted">{item.reason}</p>
-
-                  {item.recommendedAction && (
-                    <div className="mt-2">
-                      {completedMsg ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-up">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          {completedMsg}
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={isRunning}
-                          onClick={() => handleApprove(item)}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[11px] font-semibold text-[#171717] transition-colors hover:bg-accent-hover disabled:opacity-50"
-                        >
-                          {isRunning && <Loader2 className="h-3 w-3 animate-spin" />}
-                          <span>{item.recommendedAction.label}</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+              <span>+{remaining.length}</span>
+              <ChevronDown
+                className={cn(
+                  "h-3 w-3 transition-transform duration-200",
+                  expanded && "rotate-180"
+                )}
+              />
+            </button>
+          )}
+        </div>
       </div>
-    </PanelCard>
+
+      {/* Expandable Secondary Alerts */}
+      {expanded && remaining.length > 0 && (
+        <div className="mt-2.5 space-y-2 border-t border-white/[0.06] pt-2.5">
+          {remaining.map((item) => {
+            const doneMsg = doneMap[item.id];
+            const isRunning = runningId === item.id;
+            return (
+              <div
+                key={item.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/25 px-3 py-2"
+              >
+                <div className="flex min-w-0 flex-1 items-start gap-2">
+                  <AlertTriangle
+                    className={cn(
+                      "mt-0.5 h-3.5 w-3.5 shrink-0",
+                      item.severity === "critical" ? "text-down" : "text-accent"
+                    )}
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium text-white">{item.title}</p>
+                    <p className="text-[10px] text-muted">{item.message}</p>
+                  </div>
+                </div>
+
+                {item.recommendedAction &&
+                  (doneMsg ? (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-up">
+                      <CheckCircle2 className="h-3 w-3" />
+                      Done
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isRunning}
+                      onClick={() => handleApprove(item)}
+                      className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-white/[0.1] bg-panel px-2.5 text-[10px] font-medium text-white transition-colors hover:border-accent/50 hover:text-accent"
+                    >
+                      {isRunning && <Loader2 className="h-3 w-3 animate-spin" />}
+                      <span>{item.recommendedAction.label}</span>
+                    </button>
+                  ))}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }

@@ -98,7 +98,7 @@ export async function getWeakTopicsData(studentId: string, subjectQuery?: string
 export async function getModuleForStudent(studentId: string, moduleId: string) {
   return prisma.modulePerformance.findFirst({
     where: { id: moduleId, studentId },
-    include: { subject: true },
+    include: { subject: true, student: true },
   });
 }
 

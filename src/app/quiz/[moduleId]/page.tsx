@@ -1,7 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { QuizRunnerClient } from "@/components/artifacts/QuizRunnerClient";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { StateCard } from "@/components/ui";
 import { getModuleForStudent } from "@/lib/database/repositories/performance.repo";
 
 export const dynamic = "force-dynamic";
@@ -18,16 +19,16 @@ export default async function ModuleQuizPage({
 
   if (!studentId) {
     return (
-      <main className="safe-shell flex min-h-dvh w-full items-center justify-center bg-ink text-white">
-        <div className="max-w-md rounded-[22px] border border-line bg-panel p-6 text-center">
-          <p className="text-sm font-semibold text-down">Missing Student Context</p>
-          <Link
-            href="/"
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-[#171717]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Return to Bhai
-          </Link>
+      <main className="safe-shell flex min-h-dvh w-full flex-col bg-ink text-white">
+        <SubpageHeader sectionLabel="Practice Drill" />
+        <div className="flex flex-1 items-center justify-center py-8">
+          <StateCard
+            tone="down"
+            icon={<ShieldAlert className="h-5 w-5" strokeWidth={1.8} />}
+            eyebrow="Student Isolation"
+            title="Missing Student Context"
+            description="Practice quizzes require a valid student context so updated module scores stay scoped to your active persona."
+          />
         </div>
       </main>
     );
@@ -42,10 +43,14 @@ export default async function ModuleQuizPage({
     <main className="safe-shell min-h-dvh w-full bg-ink text-white">
       <QuizRunnerClient
         studentId={studentId}
+        studentName={mod.student.name}
+        studentSemester={mod.student.semester}
         moduleId={mod.id}
         moduleName={mod.moduleName}
         subjectName={mod.subject.name}
+        subjectCode={mod.subject.code}
         currentScore={mod.quizScore}
+        quizAttempts={mod.quizAttempts}
       />
     </main>
   );

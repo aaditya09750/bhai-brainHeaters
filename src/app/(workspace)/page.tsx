@@ -1,4 +1,7 @@
+import { Database } from "lucide-react";
 import { BhaiWorkspaceClient } from "@/components/layout/BhaiWorkspaceClient";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { StateCard } from "@/components/ui";
 import { getEnv } from "@/lib/config/env";
 import { listConversationsForStudent } from "@/lib/database/repositories/conversation.repo";
 import { getStudentSnapshotPayload } from "@/lib/database/repositories/snapshot.repo";
@@ -31,20 +34,23 @@ export default async function WorkspacePage() {
 
   if (!initialSnapshot || personas.length === 0) {
     return (
-      <main className="safe-shell flex min-h-dvh w-full items-center justify-center bg-ink text-white">
-        <div className="max-w-lg rounded-[24px] border border-line bg-panel p-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-            Bhai Setup Required
-          </p>
-          <h1 className="mt-2 text-xl font-semibold">Database &amp; Seed Not Ready</h1>
-          <p className="mt-2 text-sm text-soft">
-            {dbError
-              ? `Could not connect to PostgreSQL: ${dbError}`
-              : "PostgreSQL is connected, but no student personas have been seeded yet."}
-          </p>
-          <pre className="mt-4 overflow-x-auto rounded-xl border border-line bg-[#0f0f0f] p-3 font-mono text-xs text-lime">
-            {`docker compose up -d db\npnpm db:migrate\npnpm db:seed`}
-          </pre>
+      <main className="safe-shell flex min-h-dvh w-full flex-col bg-ink text-white">
+        <SubpageHeader sectionLabel="System Setup" showBack={false} />
+        <div className="flex flex-1 items-center justify-center py-8">
+          <StateCard
+            tone="accent"
+            icon={<Database className="h-5 w-5" strokeWidth={1.8} />}
+            eyebrow="Bhai Setup Required"
+            title="Database & Seed Not Ready"
+            description={
+              dbError
+                ? `Could not connect to PostgreSQL: ${dbError}`
+                : "PostgreSQL is connected, but no student personas have been seeded yet. Run the migration and idempotent seed script below."
+            }
+            codeBlock={`pnpm db:migrate\npnpm db:seed`}
+            actionHref="/"
+            actionLabel="Retry Workspace Connection"
+          />
         </div>
       </main>
     );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  ArrowUpRight,
   BookOpen,
   CalendarPlus,
   CheckCircle2,
@@ -60,7 +61,7 @@ export function ActionCardList({ cards, onExecuteCard }: ActionCardListProps) {
   };
 
   return (
-    <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+    <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
       {cards.map((card) => {
         const state = statusMap[card.id];
         const isBusy = busyId === card.id;
@@ -80,34 +81,31 @@ export function ActionCardList({ cards, onExecuteCard }: ActionCardListProps) {
           <div
             key={card.id}
             className={cn(
-              "flex flex-col justify-between gap-2.5 rounded-[18px] border p-3.5 transition-colors",
+              "flex flex-col justify-between gap-2.5 rounded-2xl border p-3 transition-colors",
               state?.ok
-                ? "border-up/40 bg-up/[0.06]"
-                : "border-line bg-[#111111] hover:border-[#3d3d3d]"
+                ? "border-up/35 bg-up/[0.05]"
+                : "border-white/[0.07] bg-[#101010] hover:border-white/[0.14]"
             )}
           >
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex min-w-0 items-start gap-2.5">
-                <span
-                  className={cn(
-                    "grid h-8 w-8 shrink-0 place-items-center rounded-xl border",
-                    isSchedule
-                      ? "border-accent/40 bg-accent/15 text-accent"
-                      : "border-line bg-panel text-soft"
-                  )}
-                >
-                  <Icon className="h-4 w-4" strokeWidth={1.8} />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[12px] font-semibold leading-snug text-white">{card.title}</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-muted">{card.subtitle}</p>
+            <div className="flex items-start gap-2.5">
+              <span
+                className={cn(
+                  "grid h-8 w-8 shrink-0 place-items-center rounded-xl border",
+                  isSchedule
+                    ? "border-accent/35 bg-accent/15 text-accent"
+                    : "border-white/[0.07] bg-panel text-soft"
+                )}
+              >
+                <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-[12px] font-semibold text-white">{card.title}</p>
                 </div>
+                <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted">
+                  {card.subtitle}
+                </p>
               </div>
-              {card.badge && (
-                <span className="shrink-0 rounded-full border border-line bg-panel px-2 py-0.5 text-[10px] font-medium text-soft">
-                  {card.badge}
-                </span>
-              )}
             </div>
 
             {state ? (
@@ -118,7 +116,7 @@ export function ActionCardList({ cards, onExecuteCard }: ActionCardListProps) {
                 )}
               >
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                <span>{state.label}</span>
+                <span className="truncate">{state.label}</span>
               </p>
             ) : (
               <button
@@ -126,19 +124,22 @@ export function ActionCardList({ cards, onExecuteCard }: ActionCardListProps) {
                 disabled={isBusy}
                 onClick={() => handleTrigger(card)}
                 className={cn(
-                  "flex h-9 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-semibold transition-all",
+                  "flex h-8 w-full items-center justify-center gap-1.5 rounded-full text-[11px] font-semibold transition-all",
                   isSchedule
-                    ? "bg-accent text-[#171717] hover:bg-accent-hover"
-                    : "border border-line bg-panel text-white hover:border-[#3d3d3d] hover:bg-panel-2"
+                    ? "bg-accent text-[#141414] hover:bg-accent-hover"
+                    : "border border-white/[0.08] bg-panel text-soft hover:border-white/[0.18] hover:text-white"
                 )}
               >
                 {isBusy ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>Running...</span>
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    <span>Executing...</span>
                   </>
                 ) : (
-                  <span>{card.ctaLabel}</span>
+                  <>
+                    <span>{card.ctaLabel}</span>
+                    {!isSchedule && <ArrowUpRight className="h-3 w-3 opacity-70" />}
+                  </>
                 )}
               </button>
             )}

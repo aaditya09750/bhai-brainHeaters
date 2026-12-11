@@ -1,14 +1,13 @@
 "use client";
 
 import { LayoutPanelLeft, MessageSquare } from "lucide-react";
-import { StudyAnalyticsCard } from "@/components/analytics/StudyAnalyticsCard";
 import { AutopilotBanner } from "@/components/autopilot/AutopilotBanner";
 import { ChatWorkspace } from "@/components/chat/ChatWorkspace";
 import { ConversationDrawer } from "@/components/layout/ConversationDrawer";
 import { TopBar } from "@/components/layout/TopBar";
 import { SnapshotPanel } from "@/components/snapshot/SnapshotPanel";
-import { MyStudyPlan } from "@/components/study-plan/MyStudyPlan";
 import { DeveloperTraceDrawer } from "@/components/trace/DeveloperTraceDrawer";
+import { PillTabs } from "@/components/ui";
 import { useBhaiChat } from "@/hooks/data/useBhaiChat";
 import { usePersonaWorkspace } from "@/hooks/data/usePersonaWorkspace";
 import { useTraceDrawer } from "@/hooks/ui/useTraceDrawer";
@@ -90,8 +89,8 @@ export function BhaiWorkspaceClient({
   };
 
   return (
-    <div className="safe-shell flex min-h-dvh w-full flex-col bg-ink text-white">
-      <div className="mx-auto flex w-full max-w-[1920px] flex-1 flex-col">
+    <div className="safe-shell flex min-h-dvh w-full flex-col bg-ink text-white lg:h-dvh lg:overflow-hidden">
+      <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col">
         <TopBar
           personas={personas}
           activeStudent={snapshot.student}
@@ -110,35 +109,33 @@ export function BhaiWorkspaceClient({
           onToggleConversations={() => setConvDrawerOpen(true)}
         />
 
-        <div className="mt-4 grid grid-cols-2 gap-2 rounded-full border border-line bg-panel p-1 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setMobileTab("chat")}
-            className={cn(
-              "flex h-9 items-center justify-center gap-2 rounded-full text-[12px] font-medium transition-colors",
-              mobileTab === "chat" ? "bg-[#0d0d0d] text-white" : "text-muted"
-            )}
-          >
-            <MessageSquare className="h-3.5 w-3.5 text-accent" />
-            <span>Chat with Bhai</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileTab("snapshot")}
-            className={cn(
-              "flex h-9 items-center justify-center gap-2 rounded-full text-[12px] font-medium transition-colors",
-              mobileTab === "snapshot" ? "bg-[#0d0d0d] text-white" : "text-muted"
-            )}
-          >
-            <LayoutPanelLeft className="h-3.5 w-3.5 text-lime" />
-            <span>Snapshot &amp; My Plan</span>
-          </button>
+        {/* Mobile / Tablet Panel Switcher */}
+        <div className="mt-2 lg:hidden">
+          <PillTabs
+            ariaLabel="Mobile workspace switcher"
+            value={mobileTab}
+            onChange={setMobileTab}
+            fullWidth
+            items={[
+              {
+                value: "chat",
+                label: "Chat with Bhai",
+                icon: <MessageSquare className="h-3.5 w-3.5 text-accent" />,
+              },
+              {
+                value: "snapshot",
+                label: "Snapshot & Plan",
+                icon: <LayoutPanelLeft className="h-3.5 w-3.5 text-lime" />,
+              },
+            ]}
+          />
         </div>
 
-        <main className="mt-4 grid flex-1 grid-cols-1 gap-4 lg:mt-5 lg:grid-cols-12 lg:gap-5">
+        {/* Balanced Full-Screen Two-Column Workspace */}
+        <main className="mt-3 grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
           <div
             className={cn(
-              "lg:col-span-7 lg:flex lg:flex-col",
+              "min-h-0 lg:col-span-7 lg:flex lg:flex-col",
               mobileTab === "chat" ? "flex flex-col" : "hidden lg:flex"
             )}
           >
@@ -164,25 +161,19 @@ export function BhaiWorkspaceClient({
 
           <div
             className={cn(
-              "space-y-4 lg:col-span-5",
-              mobileTab === "snapshot" ? "block" : "hidden lg:block"
+              "min-h-0 flex-col gap-3 lg:col-span-5 lg:flex",
+              mobileTab === "snapshot" ? "flex" : "hidden lg:flex"
             )}
           >
             <AutopilotBanner
               interventions={snapshot.autopilot}
               onApproveAction={(type, payload) => executeAction(type, payload)}
             />
-            <SnapshotPanel snapshot={snapshot} />
-            <MyStudyPlan
-              studyPlan={snapshot.studyPlan}
+            <SnapshotPanel
+              snapshot={snapshot}
               onMutateTask={async (taskId, actionType, scheduledAt) => {
                 await executeAction(actionType, { taskId, scheduledAt });
               }}
-            />
-            <StudyAnalyticsCard
-              dailyMinutes={snapshot.analytics.dailyMinutes}
-              weeklyMinutes={snapshot.analytics.weeklyStudyMinutes}
-              weeklyTargetMinutes={snapshot.analytics.weeklyTargetMinutes}
             />
           </div>
         </main>

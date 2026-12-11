@@ -64,31 +64,34 @@ export function evaluateAutopilotInterventions(params: {
   );
   if (lowestModule) {
     const score = lowestModule.quizScore ?? lowestModule.labScore ?? 0;
-    const matchingPack = params.artifacts.find(
+    const modLower = lowestModule.moduleName.toLowerCase();
+    const subjectPacks = params.artifacts.filter(
       (a) =>
         a.subjectId === lowestModule.subjectId &&
         (a.agentType === "PLUTO" || a.agentType === "KABIR")
     );
+    const matchingPack =
+      subjectPacks.find((a) => a.title.toLowerCase().includes(modLower)) ?? subjectPacks[0];
 
     interventions.push({
       id: `autopilot-weak-${lowestModule.id}`,
       severity: score < 40 ? "critical" : "warning",
-      title: `Weak Module Alert: ${lowestModule.moduleName} (${score}%)`,
+      title: `${lowestModule.moduleName} is at ${score}%`,
       message: matchingPack
-        ? `You scored ${score}% in ${lowestModule.moduleName}, and you already have "${matchingPack.title}" saved in ${matchingPack.agentType}.`
-        : `Your recent score in ${lowestModule.moduleName} is ${score}%. Run a targeted practice drill.`,
-      reason: `Triggered because module score (${score}%) is below the ${t.criticalScorePercent}% Autopilot threshold.`,
+        ? `Open "${matchingPack.title}" (${matchingPack.agentType}) to close this gap fast.`
+        : `Take a quick 5-question drill to lift your ${lowestModule.moduleName} score.`,
+      reason: `Module score (${score}%) is below the ${t.criticalScorePercent}% readiness threshold.`,
       subjectId: lowestModule.subjectId,
       subjectName: lowestModule.subjectName,
       recommendedAction: matchingPack
         ? {
             type: matchingPack.agentType === "PLUTO" ? "OPEN_PLUTO_NOTE" : "OPEN_KABIR_PACK",
-            label: `Open ${matchingPack.agentType}: ${matchingPack.title}`,
+            label: `Open ${matchingPack.agentType === "PLUTO" ? "Note" : "QBank"}`,
             payload: { artifactId: matchingPack.id },
           }
         : {
             type: "START_QUIZ",
-            label: `Practice ${lowestModule.moduleName} Quiz`,
+            label: `Practice Quiz`,
             payload: { moduleId: lowestModule.id },
           },
     });
