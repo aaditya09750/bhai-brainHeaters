@@ -1,3 +1,4 @@
+import "@/lib/config/load-env";
 import { prisma } from "@/lib/database/prisma";
 import { runAgentEvaluationSuite } from "@/lib/evaluation/runner";
 

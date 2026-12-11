@@ -22,6 +22,7 @@ services:
       target: migrator
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-bhai}:${POSTGRES_PASSWORD:-bhai_password}@db:5432/${POSTGRES_DB:-bhai_db}
+      DIRECT_URL: postgresql://${POSTGRES_USER:-bhai}:${POSTGRES_PASSWORD:-bhai_password}@db:5432/${POSTGRES_DB:-bhai_db}
     depends_on:
       db:
         condition: service_healthy
@@ -38,6 +39,7 @@ services:
       NODE_ENV: production
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER:-bhai}:${POSTGRES_PASSWORD:-bhai_password}@db:5432/${POSTGRES_DB:-bhai_db}
+      DIRECT_URL: postgresql://${POSTGRES_USER:-bhai}:${POSTGRES_PASSWORD:-bhai_password}@db:5432/${POSTGRES_DB:-bhai_db}
       AI_MODE: ${AI_MODE:-mock}
       PRIMARY_PROVIDER: ${PRIMARY_PROVIDER:-openrouter}
       PRIMARY_MODEL: ${PRIMARY_MODEL:-google/gemini-2.0-flash-001}

@@ -1,3 +1,4 @@
+import "@/lib/config/load-env";
 import { beforeAll, describe, expect, it } from "vitest";
 import { orchestrateBhaiTurn } from "@/lib/agent/orchestrator";
 import { agentReadCache } from "@/lib/cache/ttl-cache";

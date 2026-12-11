@@ -28,6 +28,7 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://bhai:bhai_password@localhost:5432/bhai_db
+      DIRECT_URL: postgresql://bhai:bhai_password@localhost:5432/bhai_db
       AI_MODE: mock
       ENABLE_TRACE_DRAWER: "true"
       ENABLE_FALLBACK_SIMULATOR: "true"

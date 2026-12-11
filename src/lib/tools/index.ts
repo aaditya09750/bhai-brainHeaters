@@ -84,7 +84,7 @@ export async function executeReadTool<T>(params: {
     try {
       const output = (await withTimeout(
         fn(inputPayload),
-        params.timeoutMs ?? 6000,
+        params.timeoutMs ?? 12000,
         params.toolName
       )) as T;
       agentReadCache.set(params.studentId, params.toolName, inputPayload, output);
