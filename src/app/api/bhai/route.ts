@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { orchestrateBhaiTurn } from "@/lib/agent/orchestrator";
 import { checkRateLimit } from "@/lib/observability/rate-limit";
+import { getClientIp, parseJsonBody } from "@/lib/utils/http";
 import type { StreamServerEvent } from "@/types/agent";
 
 const BhaiChatRequestSchema = z.object({
@@ -13,8 +14,7 @@ const BhaiChatRequestSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  const clientIp = request.headers.get("x-forwarded-for") ?? "local";
-  const rate = checkRateLimit(`bhai:${clientIp}`, 35, 60_000);
+  const rate = checkRateLimit(`bhai:${getClientIp(request)}`, 35, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Rate limit exceeded. Please wait before sending more messages." },
@@ -22,14 +22,17 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const parsedJson = await parseJsonBody(request);
+  if (!parsedJson.ok) return parsedJson.response;
+
   let body: z.infer<typeof BhaiChatRequestSchema>;
   try {
-    body = BhaiChatRequestSchema.parse(await request.json());
+    body = BhaiChatRequestSchema.parse(parsedJson.data);
   } catch (err) {
     if (err instanceof z.ZodError) {
       return NextResponse.json({ error: "Invalid request", issues: err.issues }, { status: 400 });
     }
-    return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request payload" }, { status: 400 });
   }
 
   const encoder = new TextEncoder();

@@ -16,7 +16,7 @@ _One central study orchestrator connecting Student Material Progress, Quizzes & 
   <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
   <img src="https://img.shields.io/badge/Vercel_AI_SDK-v7-F0875E?style=for-the-badge&logo=vercel&logoColor=0D0D0D" alt="Vercel AI SDK v7" />
   <img src="https://img.shields.io/badge/Docker-Compose_Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Ready" />
-  <img src="https://img.shields.io/badge/Verified-14_Unit_%C2%B7_5_DB_%C2%B7_18_Eval-5FD07A?style=for-the-badge&labelColor=141414" alt="Verification Suite" />
+  <img src="https://img.shields.io/badge/Verified-16_Unit_%C2%B7_5_DB_%C2%B7_18_Eval-5FD07A?style=for-the-badge&labelColor=141414" alt="Verification Suite" />
 </p>
 
 <p>
@@ -122,7 +122,7 @@ flowchart TD
 | **Validation**      | `Zod 4.6.7`                                                                                               | Strict runtime parsing for API payloads, environment config, and all tool I/O boundaries        |
 | **AI & Failover**   | `Vercel AI SDK 7.1.4` (`ai`), `@ai-sdk/openai-compatible`, `@ai-sdk/groq`                                 | OpenRouter primary streaming, Groq automatic failover, plus offline Deterministic Mock Mode     |
 | **Database**        | `PostgreSQL 16`, `Prisma ORM 6.19.3`                                                                      | 11 normalized models, transactional mutations (`$transaction`), repeatable migrations & seeding |
-| **Quality & Evals** | `Vitest 4.1.0`, `tsx 4.21.0`, `ESLint 9.39`, `Prettier 3.8.1`                                             | 14 unit tests, 5 DB integration tests, 18-scenario agent evaluator, unified `pnpm run verify`   |
+| **Quality & Evals** | `Vitest 4.1.0`, `tsx 4.21.0`, `ESLint 9.39`, `Prettier 3.8.1`                                             | 16 unit tests, 5 DB integration tests, 18-scenario agent evaluator, unified `pnpm run verify`   |
 | **Infrastructure**  | Multi-stage `Dockerfile`, `Docker Compose`, `GitHub Actions`                                              | One-command containerized deployment (`db` healthcheck + `migrate` + `app`) and automated CI    |
 
 ---
@@ -258,15 +258,15 @@ pnpm run verify
 
 `pnpm run verify` runs [`scripts/verify.ts`](scripts/verify.ts) across all **7 gates** sequentially (works natively on Windows PowerShell/CMD and Linux/macOS):
 
-| Step  | Script                                    | Coverage Verified                                                                                                                                                                                                  |
-| :---- | :---------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1** | `pnpm format`                             | Prettier formatting across TS, TSX, CSS, Prisma, YAML, and Markdown                                                                                                                                                |
-| **2** | `pnpm lint`                               | ESLint (`@typescript-eslint/no-explicit-any: error`, Next.js Core Web Vitals)                                                                                                                                      |
-| **3** | `pnpm typecheck`                          | Strict `tsc --noEmit` verification across the entire workspace                                                                                                                                                     |
-| **4** | `pnpm test`                               | **14 unit tests** (`tests/unit/`): Zod schemas, grading bands, IST midnight boundaries, TTL cache isolation, evidence validator, autopilot alerts, fallback & honest `null` unknown pricing                        |
-| **5** | `RUN_DB_TESTS=true pnpm test:integration` | **5 PostgreSQL integration tests** (`tests/integration/`): Rohan 42%/18 pages/0-of-3 PYQ calc, `null` Module 5 preservation, cross-student artifact block, idempotency + undo, full orchestrator trace & cache hit |
-| **6** | `pnpm eval`                               | **18-scenario Agent Evaluation Suite** (`scripts/evaluate-agent.ts`) testing multi-tool orchestration, Uzi/Kabir/Lilic delegation, hallucination guards, student isolation, cache, and simulated timeout failover  |
-| **7** | `pnpm build`                              | Optimized Next.js App Router production build (`standalone` output)                                                                                                                                                |
+| Step  | Script                                    | Coverage Verified                                                                                                                                                                                                                                           |
+| :---- | :---------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1** | `pnpm format`                             | Prettier formatting across TS, TSX, CSS, Prisma, YAML, and Markdown                                                                                                                                                                                         |
+| **2** | `pnpm lint`                               | ESLint (`@typescript-eslint/no-explicit-any: error`, Next.js Core Web Vitals)                                                                                                                                                                               |
+| **3** | `pnpm typecheck`                          | Strict `tsc --noEmit` verification across the entire workspace                                                                                                                                                                                              |
+| **4** | `pnpm test`                               | **16 unit tests** (`tests/unit/`): Zod schemas, boundary-safe subject alias routing, grading bands, IST midnight boundaries, TTL cache isolation, evidence validator (incl. verified Uzi rules), autopilot alerts, fallback & honest `null` unknown pricing |
+| **5** | `RUN_DB_TESTS=true pnpm test:integration` | **5 PostgreSQL integration tests** (`tests/integration/`): Rohan 42%/18 pages/0-of-3 PYQ calc, `null` Module 5 preservation, cross-student artifact block, idempotency + undo, full orchestrator trace & cache hit                                          |
+| **6** | `pnpm eval`                               | **18-scenario Agent Evaluation Suite** (`scripts/evaluate-agent.ts`) testing multi-tool orchestration, Uzi/Kabir/Lilic delegation, hallucination guards, student isolation, cache, and simulated timeout failover                                           |
+| **7** | `pnpm build`                              | Optimized Next.js App Router production build (`standalone` output)                                                                                                                                                                                         |
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) automatically runs lockfile verification, lint, format check, strict typecheck, unit tests, PostgreSQL 16 service-container integration tests, all 18 agent evals, and production build on every push and PR.
 

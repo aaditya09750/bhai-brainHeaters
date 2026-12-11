@@ -79,6 +79,26 @@ describe("Evidence Grounding Validator", () => {
     expect(check.unsupportedPercentages).toContain(99);
     expect(check.unsupportedPercentages).not.toContain(42);
   });
+
+  it("allows verified Uzi rule percentages without false-positive warnings", () => {
+    const check = validateResponseAgainstEvidence(
+      "Official ordinance specifies a 40% passing minimum.",
+      {
+        uzi: {
+          verified: true,
+          isDemoData: false,
+          university: "Mumbai University",
+          regulationYear: "R-2019",
+          answer: "Passing minimum is 40% across theory and internal heads.",
+          sourceTitle: "MU Ordinance",
+          missingDetails: [],
+        },
+      }
+    );
+
+    expect(check.valid).toBe(true);
+    expect(check.unsupportedPercentages).toEqual([]);
+  });
 });
 
 describe("Autopilot Rules Engine", () => {

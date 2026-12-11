@@ -17,7 +17,7 @@ pnpm run verify
 | **`[1/7]`** | `pnpm format`           | Enforces Prettier code & markdown formatting repository-wide                                                 |
 | **`[2/7]`** | `pnpm lint`             | Enforces strict ESLint rules (`@typescript-eslint/no-explicit-any: error`, unused vars, React hooks)         |
 | **`[3/7]`** | `pnpm typecheck`        | Strict `tsc --noEmit` verification (`strict: true`, zero implicit `any`)                                     |
-| **`[4/7]`** | `pnpm test`             | Runs **14 unit tests** in `tests/unit/`                                                                      |
+| **`[4/7]`** | `pnpm test`             | Runs **16 unit tests** in `tests/unit/`                                                                      |
 | **`[5/7]`** | `pnpm test:integration` | Runs **5 PostgreSQL + Prisma + Orchestrator integration tests** (`RUN_DB_TESTS=true` injected automatically) |
 | **`[6/7]`** | `pnpm eval`             | Runs **18 end-to-end Agent Evaluation Scenarios** (`scripts/evaluate-agent.ts`)                              |
 | **`[7/7]`** | `pnpm build`            | Verifies full production Next.js App Router compilation (`next build`)                                       |
@@ -26,10 +26,10 @@ pnpm run verify
 
 ## 2. Unit & DB Integration Test Coverage
 
-### Unit Tests (`tests/unit/` — 14 Tests)
+### Unit Tests (`tests/unit/` — 16 Tests)
 
-- **`schemas-and-bands.test.ts` (9 tests):** Validates input rejection on empty/invalid tool arguments, discriminated union validation for `mutate_study_plan_or_recommend_action`, `classifyScoreBand` thresholds (`CRITICAL`, `NEEDS_IMPROVEMENT`, `MODERATE`, `GOOD`, `UNATTEMPTED`), starter prompt formatting, and `Asia/Kolkata` day boundary calculations around UTC midnight.
-- **`cache-evidence-fallback.test.ts` (5 tests):** Verifies per-student TTL cache isolation & mutation invalidation, evidence validator detection of hallucinated percentages, Autopilot critical alert evaluation, unknown model pricing returning `null`, and deterministic timeout simulation in `generateWithProviderFallback`.
+- **`schemas-and-bands.test.ts` (10 tests):** Validates input rejection on empty/invalid tool arguments, discriminated union validation for `mutate_study_plan_or_recommend_action`, punctuation-safe abbreviation routing (`"OS?"`, `"DBMS?"`), `classifyScoreBand` thresholds (`CRITICAL`, `NEEDS_IMPROVEMENT`, `MODERATE`, `GOOD`, `UNATTEMPTED`), starter prompt formatting, and `Asia/Kolkata` day boundary calculations around UTC midnight.
+- **`cache-evidence-fallback.test.ts` (6 tests):** Verifies per-student TTL cache isolation & mutation invalidation, evidence validator detection of hallucinated percentages, verified Uzi rule percentage allowance, Autopilot critical alert evaluation, unknown model pricing returning `null`, and deterministic timeout simulation in `generateWithProviderFallback`.
 
 ### Database Integration Tests (`tests/integration/db-and-orchestrator.test.ts` — 5 Tests)
 

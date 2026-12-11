@@ -11,14 +11,35 @@ export interface RoutingDecision {
   topicFocus?: string;
 }
 
-const SUBJECT_ALIASES: Array<{ keywords: string[]; canonical: string }> = [
-  { keywords: ["operating system", "operating systems", " os "], canonical: "Operating Systems" },
-  { keywords: ["database", "dbms"], canonical: "Database Management Systems" },
-  { keywords: ["computer network", "computer networks", " cn "], canonical: "Computer Networks" },
-  { keywords: ["software engineering", " se "], canonical: "Software Engineering" },
-  { keywords: ["data mining", " dm "], canonical: "Data Mining" },
-  { keywords: ["algorithms", "daa"], canonical: "Design & Analysis of Algorithms" },
-  { keywords: ["microprocessor", "microprocessors", " mp "], canonical: "Microprocessors" },
+const SUBJECT_ALIASES: Array<{ patterns: RegExp[]; canonical: string }> = [
+  {
+    patterns: [/\boperating\s+systems?\b/i, /\bos\b/i],
+    canonical: "Operating Systems",
+  },
+  {
+    patterns: [/\bdatabase(?:\s+management\s+systems?)?\b/i, /\bdbms\b/i],
+    canonical: "Database Management Systems",
+  },
+  {
+    patterns: [/\bcomputer\s+networks?\b/i, /\bcn\b/i],
+    canonical: "Computer Networks",
+  },
+  {
+    patterns: [/\bsoftware\s+engineering\b/i, /\bse\b/i],
+    canonical: "Software Engineering",
+  },
+  {
+    patterns: [/\bdata\s+mining\b/i, /\bdm\b/i],
+    canonical: "Data Mining",
+  },
+  {
+    patterns: [/\balgorithms?\b/i, /\bdaa\b/i],
+    canonical: "Design & Analysis of Algorithms",
+  },
+  {
+    patterns: [/\bmicroprocessors?\b/i, /\bmp\b/i],
+    canonical: "Microprocessors",
+  },
 ];
 
 export function resolveSubjectFromQuery(
@@ -26,16 +47,16 @@ export function resolveSubjectFromQuery(
   subjectNames: string[],
   fallbackSubject?: string
 ): string | undefined {
-  const padded = ` ${query.toLowerCase()} `;
+  const lower = query.toLowerCase();
   // Check exact student subject names first
   for (const name of subjectNames) {
-    if (padded.includes(name.toLowerCase())) {
+    if (lower.includes(name.toLowerCase())) {
       return name;
     }
   }
-  // Check common abbreviations scoped to enrolled subjects
+  // Check punctuation-safe abbreviations scoped to enrolled subjects
   for (const alias of SUBJECT_ALIASES) {
-    if (alias.keywords.some((kw) => padded.includes(kw))) {
+    if (alias.patterns.some((re) => re.test(query))) {
       const matched = subjectNames.find((n) => n.toLowerCase() === alias.canonical.toLowerCase());
       if (matched) return matched;
     }

@@ -273,11 +273,15 @@ export async function orchestrateBhaiTurn(
         resultSummary: summary,
       });
     } else if (specialist === "KABIR") {
+      const qLower = input.query.toLowerCase();
+      const forceGenerateNew =
+        /\b(new|fresh)\b/.test(qLower) &&
+        (qLower.includes("qbank") || qLower.includes("question bank") || qLower.includes("pack"));
       const kabir = await runKabirSpecialist({
         studentId: student.id,
         subjectName: decision.targetSubjectName,
         topicFocus: decision.topicFocus,
-        forceGenerateNew: input.query.toLowerCase().includes("new qbank"),
+        forceGenerateNew,
       });
       evidence.kabir = kabir;
       const latencyMs = Math.max(1, Date.now() - startSp);

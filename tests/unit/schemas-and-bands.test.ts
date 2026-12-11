@@ -114,4 +114,20 @@ describe("Intent Router", () => {
     expect(decision.intent).toBe("WEAK_TOPICS");
     expect(decision.targetSubjectName).toBeUndefined();
   });
+
+  it("matches subject abbreviations next to punctuation reliably", () => {
+    const osDecision = routeUserQuery({
+      query: "How can I clear my ATKT in OS?",
+      subjectNames: subjects,
+      selectedSubjectName: "Database Management Systems",
+    });
+    expect(osDecision.targetSubjectName).toBe("Operating Systems");
+
+    const dbmsDecision = routeUserQuery({
+      query: "What notes did I save for DBMS?",
+      subjectNames: subjects,
+      selectedSubjectName: "Operating Systems",
+    });
+    expect(dbmsDecision.targetSubjectName).toBe("Database Management Systems");
+  });
 });

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  AlertCircle,
   ArrowUpRight,
   BookOpen,
   CalendarPlus,
@@ -115,7 +116,11 @@ export function ActionCardList({ cards, onExecuteCard }: ActionCardListProps) {
                   state.ok ? "text-up" : "text-down"
                 )}
               >
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                {state.ok ? (
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                ) : (
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                )}
                 <span className="truncate">{state.label}</span>
               </p>
             ) : (

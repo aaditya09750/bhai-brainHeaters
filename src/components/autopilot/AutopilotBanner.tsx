@@ -19,6 +19,7 @@ export function AutopilotBanner({ interventions, onApproveAction }: AutopilotBan
   const [expanded, setExpanded] = useState(false);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [doneMap, setDoneMap] = useState<Record<string, string>>({});
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (interventions.length === 0) return null;
 
@@ -28,6 +29,7 @@ export function AutopilotBanner({ interventions, onApproveAction }: AutopilotBan
   const handleApprove = async (item: AutopilotIntervention) => {
     if (!item.recommendedAction || runningId) return;
     setRunningId(item.id);
+    setErrorMsg(null);
     try {
       const res = await onApproveAction(
         item.recommendedAction.type,
@@ -37,6 +39,8 @@ export function AutopilotBanner({ interventions, onApproveAction }: AutopilotBan
       if (res.ok && res.redirectUrl) {
         router.push(res.redirectUrl);
       }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not complete action");
     } finally {
       setRunningId(null);
     }
@@ -96,6 +100,8 @@ export function AutopilotBanner({ interventions, onApproveAction }: AutopilotBan
           )}
         </div>
       </div>
+
+      {errorMsg && <p className="mt-2 text-[11px] font-medium text-down">{errorMsg}</p>}
 
       {/* Expandable Secondary Alerts */}
       {expanded && remaining.length > 0 && (

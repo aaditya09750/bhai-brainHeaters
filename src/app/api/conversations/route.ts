@@ -5,6 +5,7 @@ import {
   listConversationsForStudent,
 } from "@/lib/database/repositories/conversation.repo";
 import { getStudentByIdOrSlug } from "@/lib/database/repositories/student.repo";
+import { parseJsonBody } from "@/lib/utils/http";
 
 const CreateConversationSchema = z.object({
   studentId: z.string().min(1),
@@ -28,8 +29,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const parsedBody = await parseJsonBody(request);
+  if (!parsedBody.ok) return parsedBody.response;
+
   try {
-    const body = CreateConversationSchema.parse(await request.json());
+    const body = CreateConversationSchema.parse(parsedBody.data);
     const student = await getStudentByIdOrSlug(body.studentId);
     if (!student) {
       return NextResponse.json({ error: "Student not found" }, { status: 404 });

@@ -92,6 +92,12 @@ export function validateResponseAgainstEvidence(
     }
   }
 
+  if (evidence.uzi?.verified) {
+    for (const match of evidence.uzi.answer.matchAll(/\b(\d{1,3})%/g)) {
+      allowed.add(Number(match[1]));
+    }
+  }
+
   const matches = text.matchAll(/\b(\d{1,3})%/g);
   const unsupported: number[] = [];
   for (const match of matches) {

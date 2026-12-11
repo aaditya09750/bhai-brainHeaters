@@ -5,8 +5,10 @@ import { recordQuizAttemptForStudent } from "@/lib/database/repositories/perform
 import { mutateTaskLifecycle } from "@/lib/database/repositories/plan.repo";
 import { getStudentSnapshotPayload } from "@/lib/database/repositories/snapshot.repo";
 import { getStudentByIdOrSlug } from "@/lib/database/repositories/student.repo";
+import { checkRateLimit } from "@/lib/observability/rate-limit";
 import { runMutateAction } from "@/lib/tools";
 import { MutateActionUnionSchema } from "@/lib/tools/schemas/tool-schemas";
+import { getClientIp, parseJsonBody } from "@/lib/utils/http";
 
 const TaskLifecycleSchema = z.object({
   studentId: z.string().min(1),
@@ -45,8 +47,27 @@ const ToolActionRequestSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  const rate = checkRateLimit(`actions:${getClientIp(request)}`, 60, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { ok: false, error: "Too many requests. Please wait before retrying." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
+  const parsedBody = await parseJsonBody(request);
+  if (!parsedBody.ok) return parsedBody.response;
+
+  if (
+    typeof parsedBody.data !== "object" ||
+    parsedBody.data === null ||
+    Array.isArray(parsedBody.data)
+  ) {
+    return NextResponse.json({ ok: false, error: "Expected JSON object payload" }, { status: 400 });
+  }
+
   try {
-    const raw = (await request.json()) as Record<string, unknown>;
+    const raw = parsedBody.data as Record<string, unknown>;
     const actionType = raw.actionType;
 
     if (

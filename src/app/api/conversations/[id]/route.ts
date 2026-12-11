@@ -5,6 +5,7 @@ import {
   renameConversationForStudent,
 } from "@/lib/database/repositories/conversation.repo";
 import { getStudentByIdOrSlug } from "@/lib/database/repositories/student.repo";
+import { parseJsonBody } from "@/lib/utils/http";
 
 const RenameSchema = z.object({
   studentId: z.string().min(1),
@@ -32,9 +33,12 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
 }
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const parsedBody = await parseJsonBody(request);
+  if (!parsedBody.ok) return parsedBody.response;
+
   try {
     const { id } = await context.params;
-    const body = RenameSchema.parse(await request.json());
+    const body = RenameSchema.parse(parsedBody.data);
     const student = await getStudentByIdOrSlug(body.studentId);
     if (!student) {
       return NextResponse.json({ error: "Student not found" }, { status: 404 });
