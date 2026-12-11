@@ -25,6 +25,7 @@ import { saveAgentTrace } from "@/lib/database/repositories/trace.repo";
 import { logEvent } from "@/lib/observability/logger";
 import { generateWithProviderFallback } from "@/lib/providers/fallback";
 import { executeReadTool } from "@/lib/tools";
+import { buildLiveBhaiToolSet } from "@/lib/tools/ai-sdk-tools";
 import type {
   GetAgentArtifactsOutputSchema,
   GetStudentProgressOutputSchema,
@@ -334,6 +335,17 @@ export async function orchestrateBhaiTurn(
     evidence,
   });
 
+  const liveTools = buildLiveBhaiToolSet({
+    studentId: student.id,
+    requestId,
+    evidence,
+    toolSteps,
+    toolsCalled,
+    uiHandoffs,
+    specialistHandoffs,
+    emit,
+  });
+
   const generation = await generateWithProviderFallback({
     requestId,
     studentId: student.id,
@@ -341,6 +353,7 @@ export async function orchestrateBhaiTurn(
     userPrompt: input.query,
     evidenceContext,
     fallbackMockText: groundedMock,
+    tools: liveTools,
     simulateFallback: input.simulateFallback,
     onDelta: (delta) => emit({ type: "text_delta", delta }),
   });

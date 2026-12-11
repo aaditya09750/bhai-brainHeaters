@@ -16,7 +16,7 @@ _One central study orchestrator connecting Student Material Progress, Quizzes & 
   <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
   <img src="https://img.shields.io/badge/Vercel_AI_SDK-v7-F0875E?style=for-the-badge&logo=vercel&logoColor=0D0D0D" alt="Vercel AI SDK v7" />
   <img src="https://img.shields.io/badge/Docker-Compose_Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Ready" />
-  <img src="https://img.shields.io/badge/Verified-16_Unit_%C2%B7_5_DB_%C2%B7_18_Eval-5FD07A?style=for-the-badge&labelColor=141414" alt="Verification Suite" />
+  <img src="https://img.shields.io/badge/Verified-17_Unit_%C2%B7_5_DB_%C2%B7_18_Eval-5FD07A?style=for-the-badge&labelColor=141414" alt="Verification Suite" />
 </p>
 
 <p>
@@ -122,7 +122,7 @@ flowchart TD
 | **Validation**      | `Zod 4.6.7`                                                                                               | Strict runtime parsing for API payloads, environment config, and all tool I/O boundaries        |
 | **AI & Failover**   | `Vercel AI SDK 7.1.4` (`ai`), `@ai-sdk/openai-compatible`, `@ai-sdk/groq`                                 | OpenRouter primary streaming, Groq automatic failover, plus offline Deterministic Mock Mode     |
 | **Database**        | `PostgreSQL 16`, `Prisma ORM 6.19.3`                                                                      | 11 normalized models, transactional mutations (`$transaction`), repeatable migrations & seeding |
-| **Quality & Evals** | `Vitest 4.1.0`, `tsx 4.21.0`, `ESLint 9.39`, `Prettier 3.8.1`                                             | 16 unit tests, 5 DB integration tests, 18-scenario agent evaluator, unified `pnpm run verify`   |
+| **Quality & Evals** | `Vitest 4.1.0`, `tsx 4.21.0`, `ESLint 9.39`, `Prettier 3.8.1`                                             | 17 unit tests, 5 DB integration tests, 18-scenario agent evaluator, unified `pnpm run verify`   |
 | **Infrastructure**  | Multi-stage `Dockerfile`, `Docker Compose`, `GitHub Actions`                                              | One-command containerized deployment (`db` healthcheck + `migrate` + `app`) and automated CI    |
 
 ---
@@ -142,14 +142,14 @@ Every tool validates **both** incoming arguments (`InputSchema`) and outgoing pa
 ### 3 Specialist Agent Handlers ([`src/lib/agent/specialists/`](src/lib/agent/specialists/))
 
 - **Uzi (`uzi.ts`) — University & ATKT Rules:** Queries `UniversityRule` records scoped to the student's university and regulation year. Clearly distinguishes illustrative `isDemoData` fixtures from official circulars and **refuses to fabricate passing or grace-mark thresholds** when rules are absent (e.g., SPPU for Arjun).
-- **Kabir (`kabir.ts`) — QBank & PYQ Specialist:** Checks existing student artifacts first to avoid duplicate packs; when generating a new QBank, saves it to PostgreSQL marked `isAiGenerated: true` with an explicit non-official-PYQ disclaimer.
-- **Lilic (`lilic.ts`) — Concept Doubt Tutor:** Delivers structured step-by-step explanations (Deadlocks/Banker's Algorithm, Thrashing/Paging, general CS concepts) while referencing the student's prior saved Lilic doubts.
+- **Kabir (`kabir.ts`) — QBank & PYQ Specialist:** Checks existing student artifacts first to avoid duplicate packs; when generating a new QBank in live mode, builds Zod-structured questions via `Output.object` (with deterministic fallback in mock mode) and saves to PostgreSQL marked `isAiGenerated: true`.
+- **Lilic (`lilic.ts`) — Concept Doubt Tutor:** Delivers structured step-by-step explanations while referencing prior doubts, and persists new live concept breakdowns into PostgreSQL as `LILIC / DOUBT` artifacts.
 
-### LLM Reliability, Two-Provider Failover & Mock Mode
+### LLM Tool Calling, Two-Provider Failover & Mock Mode
 
-In [`src/lib/providers/fallback.ts`](src/lib/providers/fallback.ts):
+In [`src/lib/providers/fallback.ts`](src/lib/providers/fallback.ts) and [`src/lib/tools/ai-sdk-tools.ts`](src/lib/tools/ai-sdk-tools.ts):
 
-- **`AI_MODE=live`:** Calls **OpenRouter** primary (`PRIMARY_MODEL`) wrapped with `AbortSignal.timeout(AI_REQUEST_TIMEOUT_MS)`. Transient failures (`ProviderTimeoutError`, `AbortError`, `TimeoutError`, `404`/`408`/`429`/`500`/`502`/`503`/`504`, `AI_NoOutputGeneratedError`) automatically trigger **Groq** fallback (`FALLBACK_MODEL`), degrading cleanly to grounded deterministic synthesis if both external APIs fail.
+- **`AI_MODE=live`:** Runs multi-step Vercel AI SDK `tool()` calling (`streamText` + `stopWhen: stepCountIs(5)`) with student-scoped tools (`get_student_progress`, `get_weak_topics`, `get_agent_artifacts`, `get_study_plan`, `consult_uzi_rules`) on **OpenRouter** primary (`PRIMARY_MODEL`) wrapped with `AbortSignal.timeout(AI_REQUEST_TIMEOUT_MS)`. Transient or tool-router failures (`ProviderTimeoutError`, `AbortError`, `TimeoutError`, `400`/`404`/`408`/`429`/`500`/`502`/`503`/`504`, `AI_NoOutputGeneratedError`) automatically trigger **Groq** fallback (`FALLBACK_MODEL`), degrading cleanly to grounded deterministic synthesis if both external APIs fail.
 - **`AI_MODE=mock`:** Executes the exact same PostgreSQL queries, concurrent Zod tools, specialist handlers, 45s cache, and trace persistence offline with zero API keys required (`fallback.ts` enforces strict offline behavior in mock mode).
 - **Developer Fallback Simulator:** Enabling **Dev -> Simulate Fallback** in the header throws an authentic primary timeout to test real failover telemetry end to end in the Trace Drawer.
 
@@ -258,15 +258,15 @@ pnpm run verify
 
 `pnpm run verify` runs [`scripts/verify.ts`](scripts/verify.ts) across all **7 gates** sequentially (works natively on Windows PowerShell/CMD and Linux/macOS):
 
-| Step  | Script                                    | Coverage Verified                                                                                                                                                                                                                                           |
-| :---- | :---------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1** | `pnpm format`                             | Prettier formatting across TS, TSX, CSS, Prisma, YAML, and Markdown                                                                                                                                                                                         |
-| **2** | `pnpm lint`                               | ESLint (`@typescript-eslint/no-explicit-any: error`, Next.js Core Web Vitals)                                                                                                                                                                               |
-| **3** | `pnpm typecheck`                          | Strict `tsc --noEmit` verification across the entire workspace                                                                                                                                                                                              |
-| **4** | `pnpm test`                               | **16 unit tests** (`tests/unit/`): Zod schemas, boundary-safe subject alias routing, grading bands, IST midnight boundaries, TTL cache isolation, evidence validator (incl. verified Uzi rules), autopilot alerts, fallback & honest `null` unknown pricing |
-| **5** | `RUN_DB_TESTS=true pnpm test:integration` | **5 PostgreSQL integration tests** (`tests/integration/`): Rohan 42%/18 pages/0-of-3 PYQ calc, `null` Module 5 preservation, cross-student artifact block, idempotency + undo, full orchestrator trace & cache hit                                          |
-| **6** | `pnpm eval`                               | **18-scenario Agent Evaluation Suite** (`scripts/evaluate-agent.ts`) testing multi-tool orchestration, Uzi/Kabir/Lilic delegation, hallucination guards, student isolation, cache, and simulated timeout failover                                           |
-| **7** | `pnpm build`                              | Optimized Next.js App Router production build (`standalone` output)                                                                                                                                                                                         |
+| Step  | Script                                    | Coverage Verified                                                                                                                                                                                                                                                                     |
+| :---- | :---------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **1** | `pnpm format`                             | Prettier formatting across TS, TSX, CSS, Prisma, YAML, and Markdown                                                                                                                                                                                                                   |
+| **2** | `pnpm lint`                               | ESLint (`@typescript-eslint/no-explicit-any: error`, Next.js Core Web Vitals)                                                                                                                                                                                                         |
+| **3** | `pnpm typecheck`                          | Strict `tsc --noEmit` verification across the entire workspace                                                                                                                                                                                                                        |
+| **4** | `pnpm test`                               | **17 unit tests** (`tests/unit/`): Zod schemas, boundary-safe subject alias routing, grading bands, IST midnight boundaries, TTL cache isolation, evidence validator (incl. verified Uzi rules), autopilot alerts, fallback, mock-safe structured gen & honest `null` unknown pricing |
+| **5** | `RUN_DB_TESTS=true pnpm test:integration` | **5 PostgreSQL integration tests** (`tests/integration/`): Rohan 42%/18 pages/0-of-3 PYQ calc, `null` Module 5 preservation, cross-student artifact block, idempotency + undo, full orchestrator trace & cache hit                                                                    |
+| **6** | `pnpm eval`                               | **18-scenario Agent Evaluation Suite** (`scripts/evaluate-agent.ts`) testing multi-tool orchestration, Uzi/Kabir/Lilic delegation, hallucination guards, student isolation, cache, and simulated timeout failover                                                                     |
+| **7** | `pnpm build`                              | Optimized Next.js App Router production build (`standalone` output)                                                                                                                                                                                                                   |
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) automatically runs lockfile verification, lint, format check, strict typecheck, unit tests, PostgreSQL 16 service-container integration tests, all 18 agent evals, and production build on every push and PR.
 

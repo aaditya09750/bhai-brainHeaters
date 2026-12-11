@@ -52,14 +52,16 @@ Every tool validates inputs (`InputSchema.parse`) **before** querying the databa
   - Infers rule type (`ATKT_ELIGIBILITY`, `PASSING_THRESHOLD`, `GRACE_MARKS`, `BACKLOG_CARRY`) and checks `UniversityRule` for the student's `university` + `regulationYear`.
   - Refuses to guess or invent thresholds if missing (`verified: false`, lists `missingDetails` requesting the official circular). Labels seeded illustrative rules explicitly with `isDemoData`.
 - **Kabir (`kabir.ts`) — Question Bank Specialist**
-  - Searches existing `KABIR` packs for the target subject/topic first; reuses matches unless the user explicitly asks to generate a new pack (`"new qbank"`).
-  - Newly generated packs persist via `upsertGeneratedArtifact` with `isAiGenerated: true`, clearly stating they are **AI-generated practice questions, not official university PYQs**.
+  - Searches existing `KABIR` packs for the target subject/topic first; reuses matches unless the user asks to generate a new or fresh pack.
+  - In `AI_MODE=live`, generates syllabus-tailored questions via `generateStructuredWithFallback` (`Output.object` + Zod) with deterministic fallback in `AI_MODE=mock`. Persists packs with `isAiGenerated: true`, clearly stating they are **AI-generated practice questions, not official university PYQs**.
 - **Lilic (`lilic.ts`) — Concept Doubt Specialist**
-  - Retrieves prior saved `LILIC` doubts for continuity and renders structured step-by-step concept breakdowns (e.g., Banker's Algorithm safety sequence, Page Faults vs. Thrashing).
+  - Retrieves prior saved `LILIC` doubts for continuity; in `AI_MODE=live`, generates tailored step-by-step concept breakdowns via `Output.object` and persists them as `AgentArtifact` (`LILIC / DOUBT`) rows in PostgreSQL (falling back deterministically in `AI_MODE=mock`).
 
 ---
 
-## 4. Provider Failover, Prompt Security & Grounding
+## 4. Live AI SDK Tool Loop, Provider Failover & Grounding
+
+In `AI_MODE=live`, [`buildLiveBhaiToolSet`](../src/lib/tools/ai-sdk-tools.ts) passes student-scoped Vercel AI SDK `tool()` definitions (`get_student_progress`, `get_weak_topics`, `get_agent_artifacts`, `get_study_plan`, `consult_uzi_rules`) into `streamText({ tools, stopWhen: stepCountIs(5) })` so the model can autonomously request additional subjects, timeframes, or regulation lookups mid-turn while streaming live `tool_status` and `specialist_handoff` events. If an upstream free-tier router rejects function calling before text starts, `runLiveProviderStream` retries transparently over pre-fetched evidence or fails over to Groq.
 
 ```mermaid
 flowchart LR

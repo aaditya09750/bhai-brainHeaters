@@ -1,8 +1,7 @@
-import { createGroq } from "@ai-sdk/groq";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { streamText } from "ai";
+import { stepCountIs, streamText, type ToolSet } from "ai";
 import { getEnv } from "@/lib/config/env";
 import { logEvent } from "@/lib/observability/logger";
+import { createLiveLanguageModel, type LiveProviderName } from "@/lib/providers/client";
 import { estimateMockUsage, streamDeterministicMockText } from "@/lib/providers/mock-provider";
 import { estimateCostUsd } from "@/lib/providers/pricing";
 import type { TokenUsageRecord } from "@/types/trace";
@@ -21,6 +20,7 @@ export interface ProviderGenerationParams {
   userPrompt: string;
   evidenceContext: string;
   fallbackMockText: string;
+  tools?: ToolSet;
   simulateFallback?: boolean;
   onDelta: (delta: string) => void;
 }
@@ -42,7 +42,7 @@ function isFailoverEligibleError(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
   const statusCode =
     "statusCode" in err && typeof err.statusCode === "number" ? err.statusCode : undefined;
-  if (statusCode !== undefined && [404, 408, 429, 500, 502, 503, 504].includes(statusCode)) {
+  if (statusCode !== undefined && [400, 404, 408, 429, 500, 502, 503, 504].includes(statusCode)) {
     return true;
   }
   const msg = err.message.toLowerCase();
@@ -55,6 +55,7 @@ function isFailoverEligibleError(err: unknown): boolean {
     msg.includes("rate limit") ||
     msg.includes("no output generated") ||
     msg.includes("model_not_found") ||
+    msg.includes("tool") ||
     msg.includes("429") ||
     msg.includes("502") ||
     msg.includes("503") ||
@@ -64,36 +65,37 @@ function isFailoverEligibleError(err: unknown): boolean {
   );
 }
 
-async function runLiveProviderStream(params: {
-  providerName: "openrouter" | "groq";
+async function consumeLiveStream(params: {
+  providerName: LiveProviderName;
   modelId: string;
   apiKey: string;
   system: string;
   prompt: string;
+  tools?: ToolSet;
   timeoutMs: number;
   onDelta: (chunk: string) => void;
 }): Promise<{ text: string; usage: TokenUsageRecord }> {
-  const model =
-    params.providerName === "openrouter"
-      ? createOpenAICompatible({
-          name: "openrouter",
-          baseURL: "https://openrouter.ai/api/v1",
-          apiKey: params.apiKey,
-        })(params.modelId)
-      : createGroq({ apiKey: params.apiKey })(params.modelId);
+  const model = createLiveLanguageModel({
+    provider: params.providerName,
+    modelId: params.modelId,
+    apiKey: params.apiKey,
+  });
 
   const result = streamText({
     model,
     system: params.system,
     prompt: params.prompt,
+    ...(params.tools ? { tools: params.tools, stopWhen: stepCountIs(5) } : {}),
     maxRetries: 0,
     abortSignal: AbortSignal.timeout(params.timeoutMs),
   });
 
   let fullText = "";
-  for await (const delta of result.textStream) {
-    fullText += delta;
-    params.onDelta(delta);
+  for await (const part of result.stream) {
+    if (part.type === "text-delta" && part.text) {
+      fullText += part.text;
+      params.onDelta(part.text);
+    }
   }
 
   const rawUsage = await result.usage;
@@ -105,6 +107,43 @@ async function runLiveProviderStream(params: {
     text: fullText,
     usage: { promptTokens, completionTokens, totalTokens },
   };
+}
+
+async function runLiveProviderStream(params: {
+  providerName: LiveProviderName;
+  modelId: string;
+  apiKey: string;
+  system: string;
+  prompt: string;
+  tools?: ToolSet;
+  timeoutMs: number;
+  onDelta: (chunk: string) => void;
+}): Promise<{ text: string; usage: TokenUsageRecord }> {
+  let emittedAnyText = false;
+  try {
+    return await consumeLiveStream({
+      ...params,
+      onDelta: (chunk) => {
+        emittedAnyText = true;
+        params.onDelta(chunk);
+      },
+    });
+  } catch (err) {
+    // If an upstream model rejects function-calling before emitting text, retry cleanly over pre-fetched evidence
+    const msg = err instanceof Error ? err.message.toLowerCase() : "";
+    const statusCode =
+      typeof err === "object" && err !== null && "statusCode" in err
+        ? (err as { statusCode?: number }).statusCode
+        : undefined;
+    if (
+      !emittedAnyText &&
+      params.tools &&
+      (statusCode === 400 || msg.includes("tool") || msg.includes("function"))
+    ) {
+      return await consumeLiveStream({ ...params, tools: undefined });
+    }
+    throw err;
+  }
 }
 
 export async function generateWithProviderFallback(
@@ -178,6 +217,7 @@ export async function generateWithProviderFallback(
       apiKey: env.OPENROUTER_API_KEY,
       system: params.systemPrompt,
       prompt: fullPrompt,
+      tools: params.tools,
       timeoutMs: env.AI_REQUEST_TIMEOUT_MS,
       onDelta: params.onDelta,
     });
@@ -214,6 +254,7 @@ export async function generateWithProviderFallback(
           apiKey: env.GROQ_API_KEY,
           system: params.systemPrompt,
           prompt: fullPrompt,
+          tools: params.tools,
           timeoutMs: env.AI_REQUEST_TIMEOUT_MS,
           onDelta: params.onDelta,
         });

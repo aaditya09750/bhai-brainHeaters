@@ -1,4 +1,11 @@
-import { getArtifactsForStudent } from "@/lib/database/repositories/artifact.repo";
+import { z } from "zod";
+import { agentReadCache } from "@/lib/cache/ttl-cache";
+import {
+  getArtifactsForStudent,
+  upsertGeneratedArtifact,
+} from "@/lib/database/repositories/artifact.repo";
+import { getStudentSubjects } from "@/lib/database/repositories/student.repo";
+import { generateStructuredWithFallback } from "@/lib/providers/client";
 
 export interface LilicSpecialistInput {
   studentId: string;
@@ -9,15 +16,78 @@ export interface LilicSpecialistInput {
 export interface LilicSpecialistResult {
   referencedDoubtTitle: string | null;
   referencedDeepLink: string | null;
+  savedArtifactId?: string;
+  savedDeepLink?: string;
   explanation: string;
 }
+
+const LilicDoubtSchema = z.object({
+  title: z.string().min(5).max(120),
+  description: z.string().min(10).max(200),
+  explanationMarkdown: z.string().min(40).max(2500),
+});
 
 export async function runLilicSpecialist(
   input: LilicSpecialistInput
 ): Promise<LilicSpecialistResult> {
-  const existing = await getArtifactsForStudent(input.studentId, input.subjectName);
+  const [existing, subjects] = await Promise.all([
+    getArtifactsForStudent(input.studentId, input.subjectName),
+    getStudentSubjects(input.studentId),
+  ]);
   const lilicDoubts = existing.filter((a) => a.agentType === "LILIC");
   const prior = lilicDoubts[0] ?? null;
+
+  const targetSubject =
+    subjects.find((s) =>
+      input.subjectName
+        ? s.name.toLowerCase().includes(input.subjectName.toLowerCase())
+        : s.atktStatus
+    ) ?? subjects[0];
+
+  const liveExplanation = await generateStructuredWithFallback({
+    schema: LilicDoubtSchema,
+    requestTag: "LILIC_DOUBT",
+    system:
+      "You are Lilic, Concept Doubt Specialist for BrainHeaters. Break down engineering concepts step by step with formulas, worked checks, and exam pitfalls.",
+    prompt: [
+      `Student Question: ${input.question}`,
+      `Subject Context: ${targetSubject?.name ?? input.subjectName ?? "Computer Engineering"}`,
+      prior
+        ? `Previous Lilic Doubt: ${prior.title} — ${prior.description}`
+        : "Previous Doubts: None",
+    ].join("\n"),
+  });
+
+  if (liveExplanation && targetSubject) {
+    const saved = await upsertGeneratedArtifact({
+      studentId: input.studentId,
+      subjectId: targetSubject.id,
+      agentType: "LILIC",
+      artifactType: "DOUBT",
+      title: liveExplanation.title,
+      description: liveExplanation.description,
+      content: `# ${liveExplanation.title}\n\n${liveExplanation.explanationMarkdown}`,
+      metadata: {
+        subjectCode: targetSubject.code,
+        referencedPrior: prior?.title ?? null,
+        generatedMode: "live",
+      },
+      isAiGenerated: true,
+    });
+    agentReadCache.invalidateStudent(input.studentId);
+
+    const priorNote = prior
+      ? `\n\nReferenced your previous Lilic doubt: **${prior.title}** (${prior.description}).`
+      : "";
+
+    return {
+      referencedDoubtTitle: prior?.title ?? null,
+      referencedDeepLink: prior?.deepLink ?? null,
+      savedArtifactId: saved.id,
+      savedDeepLink: saved.deepLink,
+      explanation: `${liveExplanation.explanationMarkdown}${priorNote}`,
+    };
+  }
 
   const qLower = input.question.toLowerCase();
 

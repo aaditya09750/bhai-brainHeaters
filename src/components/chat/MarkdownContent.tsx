@@ -27,7 +27,18 @@ function renderInline(text: string): ReactNode[] {
   });
 }
 
-/** Lightweight safe Markdown renderer supporting compact chat bubbles and editorial article reading. */
+function splitTableRow(rowLine: string): string[] {
+  return rowLine
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim());
+}
+
+const TABLE_SEPARATOR_RE = /^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*(:?-{2,}:?\s*\|?)?\s*$/;
+
+/** Safe Markdown renderer supporting compact chat bubbles, editorial articles, and responsive tables. */
 export function MarkdownContent({
   content,
   variant = "compact",
@@ -62,6 +73,60 @@ export function MarkdownContent({
         </pre>
       );
       i++;
+      continue;
+    }
+
+    // Markdown pipe tables
+    const nextLine = lines[i + 1] ?? "";
+    if (line.includes("|") && TABLE_SEPARATOR_RE.test(nextLine)) {
+      const headers = splitTableRow(line);
+      i += 2;
+      const bodyRows: string[][] = [];
+      while (i < lines.length && (lines[i] ?? "").includes("|") && (lines[i] ?? "").trim()) {
+        bodyRows.push(splitTableRow(lines[i] ?? ""));
+        i++;
+      }
+      blocks.push(
+        <div
+          key={`tbl-${i}`}
+          className="scroll-thin my-3 overflow-x-auto rounded-2xl border border-white/[0.07] bg-[#0f0f0f]"
+        >
+          <table className="w-full min-w-[360px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-white/[0.08] bg-white/[0.03]">
+                {headers.map((h, hIdx) => (
+                  <th
+                    key={hIdx}
+                    className={cn(
+                      "px-3.5 py-2 font-semibold text-white",
+                      isArticle ? "text-[12.5px]" : "text-[11.5px]"
+                    )}
+                  >
+                    {renderInline(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.05]">
+              {bodyRows.map((row, rIdx) => (
+                <tr key={rIdx} className="hover:bg-white/[0.02]">
+                  {headers.map((_, cIdx) => (
+                    <td
+                      key={cIdx}
+                      className={cn(
+                        "px-3.5 py-2 align-top text-soft",
+                        isArticle ? "text-[13px] leading-relaxed" : "text-[12px] leading-snug"
+                      )}
+                    >
+                      {renderInline(row[cIdx] ?? "")}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
       continue;
     }
 

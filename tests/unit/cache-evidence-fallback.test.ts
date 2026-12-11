@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { validateResponseAgainstEvidence } from "@/lib/agent/evidence-validator";
 import { evaluateAutopilotInterventions } from "@/lib/autopilot/rules-engine";
 import { agentReadCache } from "@/lib/cache/ttl-cache";
+import { generateStructuredWithFallback } from "@/lib/providers/client";
 import { generateWithProviderFallback } from "@/lib/providers/fallback";
 import { estimateCostUsd } from "@/lib/providers/pricing";
 
@@ -181,5 +182,17 @@ describe("Provider Fallback & Pricing", () => {
     expect(result.fallbackTriggered).toBe(true);
     expect(result.fallbackReason).toContain("Simulated primary provider timeout");
     expect(streamed).toBe("Grounded fallback response.");
+  });
+
+  it("skips external structured LLM calls cleanly in mock mode", async () => {
+    const { z } = await import("zod");
+    process.env.AI_MODE = "mock";
+    const out = await generateStructuredWithFallback({
+      schema: z.object({ title: z.string() }),
+      system: "test",
+      prompt: "test",
+      requestTag: "UNIT_TEST",
+    });
+    expect(out).toBeNull();
   });
 });
